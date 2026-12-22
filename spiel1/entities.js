@@ -28,11 +28,11 @@ function playerSpeed(game) {
   return speed * (dayRule(game).speedFactor ?? 1);
 }
 
-function movePlayer(game, dir, dt) {
+function movePlayer(game, dir, dt, speed = playerSpeed(game)) {
   const p = game.player;
   const len = Math.hypot(dir.x, dir.y);
   if (!len) return;
-  const step = playerSpeed(game) * dt;
+  const step = speed * dt;
   const r = CONFIG.player.radius;
   const before = { x: p.x, y: p.y };
   p.x = clamp(p.x + (dir.x / len) * step, r, CONFIG.field.width - r);
@@ -218,12 +218,15 @@ function createGuards(game) {
   });
 }
 
-// An Tagen mit Design-Mülleimern gibt es im Park nichts zu bewachen.
-function choosePrivateGuardDays() {
-  const days = CONFIG.dayRules.flatMap((rule, i) => (rule.designBins ? [] : [i + 1]));
-  while (days.length > CONFIG.privateGuardDays) days.splice(Math.floor(Math.random() * days.length), 1);
+// Zufällige Tage, deren Tagesregel zu allowed passt
+function chooseDays(count, allowed) {
+  const days = CONFIG.dayRules.flatMap((rule, i) => (allowed(rule) ? [i + 1] : []));
+  while (days.length > count) days.splice(Math.floor(Math.random() * days.length), 1);
   return days;
 }
+
+// An Tagen mit Design-Mülleimern gibt es im Park nichts zu bewachen.
+const choosePrivateGuardDays = () => chooseDays(CONFIG.privateGuardDays, (rule) => !rule.designBins);
 
 function updateGuards(game, dt) {
   for (const guard of game.guards) updateGuard(game, guard, dt);
@@ -279,10 +282,24 @@ function drawGuards(ctx, game) {
   }
 }
 
-// ---------- Zweiter Sammler (Fußballtag) ----------
+// ---------- Zweiter Sammler ----------
+const chooseRivalDays = () => chooseDays(CONFIG.rival.extraDays, (rule) => !rule.rival);
+
+function createRival(game) {
+  if (!dayRule(game).rival && !game.rivalDays.includes(game.day)) return null;
+  return { ...MAP.rivalStart, bin: null, searching: 0, pause: 0, quiet: 0, gave: false, bubble: null };
+}
+
 function updateRival(game, dt) {
   const rival = game.rival;
   if (!rival) return;
+  updateBubble(rival, dt);
+  rival.quiet = Math.max(0, rival.quiet - dt);
+  if (!rival.quiet && dist(rival, game.player) < CONFIG.rival.talkRadius) rivalTalk(game, rival);
+  if (rival.pause > 0) {
+    rival.pause -= dt;
+    return;
+  }
   if (!rival.bin || rival.bin.searched) {
     rival.searching = 0;
     rival.bin = game.bins
@@ -292,5 +309,119 @@ function updateRival(game, dt) {
   }
   if (!moveTowards(rival, rival.bin, CONFIG.rival.speed, dt)) return;
   rival.searching += dt;
-  if (rival.searching >= CONFIG.rival.searchTime) markSearched(rival.bin);
+  if (rival.searching < CONFIG.rival.searchTime) return;
+  if (rival.bin.items && dist(rival, game.player) < CONFIG.rival.snatchRadius) {
+    say(rival, pick(TEXTS.rival.snatch));
+    rival.quiet = CONFIG.rival.talkCooldown / 2;
+  }
+  markSearched(rival.bin);
+}
+
+// Wann ein Spruch aus texts.js zur Lage passt
+const RIVAL_WHEN = {
+  football: (game) => Boolean(dayRule(game).rival),
+  manyBottles: (game) => game.bottles >= CONFIG.guards.clerk.minBottles,
+  nearStation: (game) => inZone(game.player, "station"),
+  nearMarket: (game) => inZone(game.player, "market"),
+  privateGuard: (game) => game.guards.some((guard) => guard.kind === "private"),
+  designBins: (game) => Boolean(dayRule(game).designBins),
+  dog: (game) => Boolean(game.dogWalker),
+  fewBottles: (game) => !game.rival.gave && game.bottles <= CONFIG.carryLimit / 2,
+  leftoverFree: (game) => !game.rival.gave && !game.bins[MAP.leftoverBin].beside,
+};
+
+// Passendes zuerst, sonst Zufälliges. Nichts doppelt, solange es noch Neues gibt.
+function chooseRivalLine(game) {
+  const possible = TEXTS.rival.lines.filter((line) => !line.when || RIVAL_WHEN[line.when](game));
+  const fresh = possible.filter((line) => !game.rivalSaid.has(line));
+  const fitting = fresh.filter((line) => line.when);
+  if (fitting.length) return pick(fitting);
+  return pick(fresh.length ? fresh : possible);
+}
+
+function rivalTalk(game, rival) {
+  const c = CONFIG.rival;
+  const line = chooseRivalLine(game);
+  game.rivalSaid.add(line);
+  say(rival, line.text);
+  rival.quiet = c.talkCooldown;
+  rival.pause = c.pause;
+  changeDignity(game, c.dignity);
+  game.stats.kind++;
+  if (line.gift) rival.gave = true;
+  if (line.gift === "bottles") {
+    game.bottles += c.giftBottles;
+    addFloat(game, fill(TEXTS.gifts.bottles, { n: c.giftBottles }), game.player);
+  } else if (line.gift === "leftover") {
+    game.bins[MAP.leftoverBin].beside = true;
+  }
+}
+
+// ---------- Mann mit Schäferhund ----------
+const chooseDogArrival = () => (Math.random() < CONFIG.dog.dayChance ? rand(...CONFIG.dog.arrival) : null);
+
+function createDogWalker() {
+  const route = pick(MAP.dogRoutes);
+  return { ...route[0], route, next: 1, calm: 0, bubble: null, dog: { ...route[0], chasing: false } };
+}
+
+function updateDogWalker(game, dt) {
+  if (game.dogArrival !== null && game.time >= game.dogArrival) {
+    game.dogArrival = null;
+    game.dogWalker = createDogWalker();
+  }
+  const owner = game.dogWalker;
+  if (!owner) return;
+  const c = CONFIG.dog;
+  const { dog } = owner;
+  updateBubble(owner, dt);
+  owner.calm = Math.max(0, owner.calm - dt);
+
+  if (dog.chasing) {
+    moveTowards(dog, game.player, c.speed, dt);
+    if (dist(dog, game.player) < c.catchRadius && !isHelpless(game)) chaseAway(game, owner);
+    else if (dist(dog, owner) > c.giveUp || isHelpless(game)) endChase(owner);
+    return; // der Besitzer bleibt stehen und schaut zu
+  }
+  moveTowards(dog, { x: owner.x + 30, y: owner.y + 8 }, c.speed, dt);
+  if (!owner.calm && !isHelpless(game) && dist(owner, game.player) < c.sight) {
+    dog.chasing = true;
+    say(owner, pick(TEXTS.dog.shouts));
+  } else if (moveTowards(owner, owner.route[owner.next], c.ownerSpeed, dt) && ++owner.next >= owner.route.length) {
+    game.dogWalker = null;
+  }
+}
+
+// Wird man gerade verwiesen oder verjagt, passiert nicht noch etwas.
+const isHelpless = (game) => game.action?.type === "expelled" || game.action?.type === "fleeing";
+
+function endChase(owner) {
+  owner.dog.chasing = false;
+  owner.calm = CONFIG.dog.cooldown;
+}
+
+function chaseAway(game, owner) {
+  const c = CONFIG.dog;
+  const { player } = game;
+  endChase(owner);
+  say(owner, pick(TEXTS.dog.lines));
+  changeDignity(game, -c.dignity);
+  game.stats.insults++;
+  // Weg vom Besitzer, am Rand Richtung Mitte
+  const dir = { x: player.x - owner.x || 1, y: player.y - owner.y };
+  const { width, height } = CONFIG.field;
+  const reach = c.fleeSpeed * c.fleeTime * 0.6;
+  const length = Math.hypot(dir.x, dir.y);
+  const end = { x: player.x + (dir.x / length) * reach, y: player.y + (dir.y / length) * reach };
+  if (end.x < 0 || end.x > width) dir.x *= -1;
+  if (end.y < CONFIG.field.hudHeight || end.y > height) dir.y *= -1;
+  game.action = { type: "fleeing", time: 0, total: c.fleeTime, dir };
+}
+
+function drawDogWalker(ctx, game) {
+  const owner = game.dogWalker;
+  if (!owner) return;
+  drawEmoji(ctx, "👨‍🦲", owner.x, owner.y, 34);
+  drawEmoji(ctx, "🐕", owner.dog.x, owner.dog.y, 32);
+  if (owner.dog.chasing) drawEmoji(ctx, "❗", owner.dog.x + 18, owner.dog.y - 16, 20);
 }

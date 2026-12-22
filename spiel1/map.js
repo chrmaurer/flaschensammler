@@ -27,6 +27,12 @@ const MAP = {
     clerk: { zone: "market", exit: { x: 555, y: 450 }, patrol: [{ x: 890, y: 390 }, { x: 900, y: 580 }, { x: 670, y: 590 }, { x: 660, y: 390 }] },
   },
   rivalStart: { x: 930, y: 600 },
+  leftoverBin: 6,                  // Mülleimer links in der Wohnstraße
+  dogRoutes: [                     // Weg quer durch die Stadt, Anfang und Ende außerhalb
+    [{ x: -40, y: 380 }, { x: 330, y: 500 }, { x: 640, y: 290 }, { x: 1000, y: 200 }],
+    [{ x: 1000, y: 290 }, { x: 690, y: 170 }, { x: 460, y: 350 }, { x: -40, y: 530 }],
+    [{ x: 300, y: 690 }, { x: 420, y: 500 }, { x: 560, y: 330 }, { x: 800, y: 170 }, { x: 1000, y: 100 }],
+  ],
 };
 
 function inZone(pos, name) {

@@ -27,6 +27,8 @@ function createGame() {
     pain: false,    // gestern keine Medikamente
     player: createPlayer(),
     privateGuardDays: choosePrivateGuardDays(),
+    rivalDays: chooseRivalDays(),
+    rivalSaid: new Set(),   // schon gehörte Sprüche des zweiten Sammlers
   };
   placeEveryone(g);
   return g;
@@ -37,7 +39,9 @@ function placeEveryone(g) {
   g.bins = createBins(g);
   g.people = createPeople();
   g.guards = createGuards(g);
-  g.rival = dayRule(g).rival ? { ...MAP.rivalStart, bin: null, searching: 0 } : null;
+  g.rival = createRival(g);
+  g.dogWalker = null;
+  g.dogArrival = chooseDogArrival();
   g.machine = { broken: 0, wait: 0 };
   g.coffeeToday = false;
 }
@@ -187,7 +191,7 @@ function direction() {
 
 // ---------- Suchen und Abgeben ----------
 function cancelAction() {
-  if (game.action?.type !== "expelled") game.action = null;
+  if (!isHelpless(game)) game.action = null;
 }
 
 function startAction() {
@@ -266,8 +270,9 @@ function updateAction(dt) {
   if (a.type === "search" && a.time >= a.total) {
     game.action = null;
     finishSearch(a.bin);
-  } else if (a.type === "expelled" && a.time >= a.total) {
-    game.action = null;
+  } else if (isHelpless(game)) {
+    if (a.type === "fleeing") movePlayer(game, a.dir, dt, CONFIG.dog.fleeSpeed);
+    if (a.time >= a.total) game.action = null;
   } else if (a.type === "deposit" && a.time >= CONFIG.machine.timePerBottle) {
     a.time = 0;
     depositBottle();
@@ -289,6 +294,7 @@ function update(dt) {
   updatePeople(game, dt);
   updateGuards(game, dt);
   updateRival(game, dt);
+  updateDogWalker(game, dt);
   game.machine.broken -= dt;
   game.machine.wait -= dt;
   updateFloats(game, dt);
@@ -301,12 +307,13 @@ function draw() {
   drawMachine(ctx, game);
   drawPeople(ctx, game);
   drawGuards(ctx, game);
+  drawDogWalker(ctx, game);
   if (game.rival) drawEmoji(ctx, "🧔", game.rival.x, game.rival.y, 32);
   drawPlayer(ctx, game);
   drawProgress(ctx, game);
   if (dayRule(game).rain) drawRain(ctx, game);
   drawFloats(ctx, game);
-  for (const who of [...game.people, ...game.guards]) drawBubble(ctx, who);
+  for (const who of [...game.people, ...game.guards, game.rival, game.dogWalker]) if (who) drawBubble(ctx, who);
   drawHud(ctx, game);
 }
 

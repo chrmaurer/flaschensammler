@@ -100,7 +100,31 @@ const CONFIG = {
   },
   privateGuardDays: 2,         // an so vielen zufälligen Tagen kommt der private Dienst
 
-  rival: { speed: 120, searchTime: 1 },
+  rival: {
+    speed: 120,
+    searchTime: 1,
+    extraDays: 2,              // so viele zufällige Tage zusätzlich zum Fußballtag
+    talkRadius: 75,
+    talkCooldown: 8,           // s zwischen zwei Sprüchen
+    pause: 1.2,                // s, die er beim Reden stehen bleibt
+    snatchRadius: 170,         // so nah musst du sein, damit er sich entschuldigt
+    dignity: 3,                // so viel Würde bringt ein Gespräch
+    giftBottles: 2,            // höchstens ein Geschenk pro Tag
+  },
+
+  dog: {
+    dayChance: 0.35,           // Chance pro Tag, dass der Mann mit Hund kommt
+    arrival: [8, 32],          // s nach Tagesbeginn
+    ownerSpeed: 80,
+    speed: 215,
+    sight: 140,
+    giveUp: 260,               // so weit entfernt sich der Hund höchstens
+    catchRadius: 26,
+    fleeTime: 1.1,             // s, die du davonläufst
+    fleeSpeed: 260,
+    dignity: 10,
+    cooldown: 7,
+  },
 
   // Regel des Tages (Index 0 = Tag 1). Texte dazu stehen in texts.js.
   dayRules: [

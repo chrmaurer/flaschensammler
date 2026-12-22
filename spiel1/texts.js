@@ -131,6 +131,47 @@ const TEXTS = {
       ],
     },
   },
+  // Der zweite Sammler. when: nur, wenn es gerade passt (Bedingungen in entities.js).
+  // gift: bottles = schenkt Flaschen, leftover = stellt eine Flasche an die Wohnstraße.
+  rival: {
+    lines: [
+      { text: "Servus, Kollege." },
+      { text: "Auch wegen der Miete da?" },
+      { text: "Früher war ich Koch. Und du?" },
+      { text: "Zwei Leute, ein Mistkübel. Das nennt man Marktwirtschaft." },
+      { text: "Wenn wir uns streiten, freut sich nur der Automat." },
+      { text: "Ich bin selbstständig. Ohne Selbst und ohne ständig Geld." },
+      { text: "Mein Büro hat zehn Filialen. Alle mit Deckel." },
+      { text: "Pass auf dich auf. Macht sonst keiner." },
+      { text: "Fußball ist unser Weihnachten.", when: "football" },
+      { text: "Im Supermarkt nie mehr als neun Flaschen. Glaub mir.", when: "manyBottles" },
+      { text: "Der Polizist ist eh in Ordnung. Er darf's nur nicht zeigen.", when: "nearStation" },
+      { text: "Beim Privaten im Park: nicht reden, rennen.", when: "privateGuard" },
+      { text: "Jede fünfte Dose erkennt er nicht. Ich hab mitgezählt.", when: "nearMarket" },
+      { text: "Die Design-Kübel haben einen Preis gewonnen. Ich hab noch nie einen gewonnen.", when: "designBins" },
+      { text: "Der mit dem Hund ist wieder unterwegs. Mach einen Bogen.", when: "dog" },
+      { text: "Da, nimm zwei. Ich hab heute Glück gehabt.", when: "fewBottles", gift: "bottles" },
+      { text: "Links in der Wohnstraße hab ich dir was übrig gelassen.", when: "leftoverFree", gift: "leftover" },
+    ],
+    // wenn er dir einen vollen Mülleimer wegschnappt
+    snatch: [
+      "Tut mir leid. Ich muss auch was essen.",
+      "Den hab ich schon. Nix für ungut.",
+    ],
+  },
+
+  dog: {
+    shouts: ["Rex! Schau, wer da ist!", "Rex, lauf!"],
+    lines: [
+      "Verschwind, du Penner!",
+      "Der tut nix. Außer bei solchen wie dir.",
+      "Der Rex riecht Gesindel.",
+      "Hau ab! Die Leine ist nur Dekoration.",
+      "Mein Hund hat einen Stammbaum. Und du?",
+      "Der Rex zahlt Hundesteuer. Was zahlst du?",
+      "Lauf nur, das ist sein Hobby!",
+    ],
+  },
   confiscated: "Flaschen abgenommen: {n}",
 
   touchSearch: "Suchen",
