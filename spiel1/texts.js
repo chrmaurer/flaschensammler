@@ -8,7 +8,8 @@ const TEXTS = {
     heading: "Knapp daneben",
     lines: [
       "Fünf Tage. Am Freitag ist die Miete fällig: {rent}.",
-      "Bewegen: WASD oder Pfeiltasten. Mülleimer durchsuchen und Flaschen abgeben: Leertaste.",
+      "Gehen: WASD oder Pfeiltasten.",
+      "Alles andere: Leertaste. Stell dich zu einem Mülleimer und drück sie einmal, um ihn zu durchsuchen. Am Automaten beim Supermarkt gibst du damit deine Flaschen ab.",
     ],
     touchControls: "Bewegen: Finger irgendwo auflegen und ziehen. Suchen und Abgeben: Knopf rechts unten.",
     button: "Montag beginnen",
@@ -173,6 +174,9 @@ const TEXTS = {
     ],
   },
   confiscated: "Flaschen abgenommen: {n}",
+
+  // Hinweis über der Figur, wenn etwas in Reichweite ist (nur mit Tastatur)
+  keyHints: { search: "Leertaste: Suchen", pickUp: "Leertaste: Flasche nehmen", deposit: "Leertaste: Abgeben" },
 
   touchSearch: "Suchen",
   touchDeposit: "Abgeben",

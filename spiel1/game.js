@@ -196,12 +196,30 @@ function cancelAction() {
   if (!isHelpless(game)) game.action = null;
 }
 
+// Nächster Mülleimer oder Automat in Reichweite
+function reachableTarget() {
+  return [...game.bins, MAP.machine]
+    .filter((t) => dist(t, game.player) <= CONFIG.player.reach)
+    .sort((a, b) => dist(a, game.player) - dist(b, game.player))[0];
+}
+
+// Welcher Hinweis auf die Leertaste gerade hilft, sonst null
+function currentKeyHint() {
+  if (isTouch || state !== "collect" || game.action) return null;
+  const target = reachableTarget();
+  if (!target) return null;
+  if (target === MAP.machine) {
+    const usable = game.bottles && game.machine.broken <= 0 && game.machine.wait <= 0;
+    return usable ? TEXTS.keyHints.deposit : null;
+  }
+  if (game.bottles >= CONFIG.carryLimit) return null;
+  if (target.beside) return TEXTS.keyHints.pickUp;
+  return target.searched || isDesignBin(game, target) ? null : TEXTS.keyHints.search;
+}
+
 function startAction() {
   if (game.action) return;
-  const reachable = [...game.bins, MAP.machine]
-    .filter((t) => dist(t, game.player) <= CONFIG.player.reach)
-    .sort((a, b) => dist(a, game.player) - dist(b, game.player));
-  const target = reachable[0];
+  const target = reachableTarget();
   if (!target) return;
   if (target === MAP.machine) startDeposit();
   else if (target.beside) pickUpBeside(target);
@@ -311,6 +329,8 @@ function draw() {
   drawActors(ctx, game);
   drawProgress(ctx, game);
   if (dayRule(game).rain) drawRain(ctx, game);
+  const hint = currentKeyHint();
+  if (hint) drawLabel(ctx, hint, game.player.x, game.player.y - 50);
   drawFloats(ctx, game);
   for (const who of [...game.people, ...game.guards, game.rival, game.dogWalker]) if (who) drawBubble(ctx, who);
   drawHud(ctx, game);
