@@ -8,8 +8,18 @@
 </head>
 <body>
   <header>
-    <h1>Der Flaschensammler</h1>
+    <div class="heading">
+      <h1>Der Flaschensammler</h1>
+      <button id="more" type="button" aria-expanded="false" aria-controls="about">mehr</button>
+    </div>
     <p>Eine Geschichte in mehreren Spielen. Über Pfand, Miete und die Leute dazwischen.</p>
+    <div id="about" hidden>
+      <p>„Der Flaschensammler“ macht strukturelle Armut erfahrbar. Fünf Tage lang durchsucht man Mülleimer, schleppt Flaschen zum Automaten und verdient dabei ein, zwei Euro in der Stunde. Immerhin: flexible Arbeitszeiten, viel frische Luft und garantiert keine Teams-Meetings.</p>
+      <p>Es ist kein Zufall, dass die Hauptfigur ein Mann ist. Sichtbare Armut auf der Straße trifft vor allem Männer, und wer gelernt hat, dass ein Mann allein zurechtkommen muss, bittet oft erst um Hilfe, wenn es zu spät ist. Statt Mitgefühl gibt es dann Verachtung: „Such dir halt eine Arbeit!“, „Verpiss dich!“ oder, mein Favorit: „Ich habe auch nichts geschenkt bekommen. Nur geerbt.“</p>
+      <p>Dieser Hass hat viele Gesichter. Er kommt von Passant*innen, die im Vorbeigehen beleidigen, und von Polizist*innen und Security, die ja nur „ihren Dienst“ machen. Sogar am Pfandautomaten geht es weiter: Der ist „außer Betrieb“, das Personal ist informiert, vermutlich seit 2019. Und an der Kassa wird man abgewimmelt, obwohl der Markt das Pfand auszahlen müsste. Die Stadt hilft auch, nämlich mit preisgekrönten Design-Mülleimern, in die keine Hand mehr hineinpasst.</p>
+      <p>Am Freitag fehlen dann trotz allem ein paar Euro auf die Miete. Man versucht es noch einmal, läuft schneller, plant besser, und wieder reicht es nicht. Irgendwann dämmert einem, dass der Fehler nicht bei einem selbst liegt, sondern im System.</p>
+      <p>Aber es gibt auch die anderen Momente: Jemand stellt die Flasche neben den Mülleimer, damit niemand hineingreifen muss. Jemand sagt „Passen Sie auf sich auf“. Jemand bringt einen Kaffee. Das zahlt keine Miete, aber es zeigt, dass es auch anders geht. Regeln sind von Menschen gemacht, also können Menschen sie auch ändern. Bis dahin: Flasche daneben stellen, grüßen, nicht wegschauen. 🍾💛</p>
+    </div>
   </header>
   <main>
     <!-- Neues Spiel: <article> kopieren, Ordner spielN/ mit index.html und screenshot.png anlegen. -->
@@ -39,5 +49,14 @@
       </div>
     </article>
   </main>
+  <script>
+    const more = document.getElementById("more");
+    const about = document.getElementById("about");
+    more.addEventListener("click", () => {
+      about.hidden = !about.hidden;
+      more.setAttribute("aria-expanded", String(!about.hidden));
+      more.textContent = about.hidden ? "mehr" : "weniger";
+    });
+  </script>
 </body>
 </html>

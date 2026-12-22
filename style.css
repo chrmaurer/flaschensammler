@@ -11,8 +11,22 @@ body {
 }
 
 header { margin-bottom: 36px; }
-h1 { margin: 0 0 6px; font-size: clamp(28px, 8.5vw, 38px); line-height: 1.15; }
+.heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-bottom: 6px; }
+h1 { margin: 0; font-size: clamp(28px, 8.5vw, 38px); line-height: 1.15; }
 header p { margin: 0; }
+#more {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #f3c74f;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#more:focus-visible { outline: 3px solid #f3c74f; outline-offset: 3px; }
+#about { max-width: 70ch; margin-top: 20px; }
+#about p { margin-bottom: 14px; }
 
 main { display: grid; gap: 24px; }
 
