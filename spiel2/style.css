@@ -1,0 +1,79 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  grid-template-columns: min(960px, 100%);
+  background: #1d1f21;
+  color: #26241f;
+  font: 17px/1.5 system-ui, "Segoe UI", sans-serif;
+}
+#back { justify-self: start; padding: 8px 12px; color: #e8e4da; }
+#back:focus-visible { outline: 3px solid #f3c74f; }
+
+#screen { min-height: 600px; display: grid; background: #aeb8b4; }
+
+button, .button {
+  display: inline-block;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 4px;
+  background: #26241f;
+  color: #f1ecdf;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:focus-visible, .button:focus-visible { outline: 3px solid #b4541a; outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+
+/* ---------- Textkarten ---------- */
+.card { place-self: center; width: min(560px, 100% - 32px); margin: 16px; padding: 26px 30px; background: #f1ecdf; border-radius: 4px; }
+.card h1 { margin: 0 0 12px; font-size: 25px; line-height: 1.2; }
+.card p { margin: 0 0 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.option { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 8px; text-align: left; background: transparent; color: inherit; border: 2px solid #8b8371; }
+.option:hover:enabled { border-color: #26241f; background: #dfd7c2; }
+.option span:last-child { white-space: nowrap; }
+
+/* ---------- Büro ---------- */
+.office { display: grid; grid-template-rows: auto auto 1fr; }
+.hud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding: 10px 18px; background: #26241f; color: #f1ecdf; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hud .pain { display: flex; align-items: center; gap: 8px; }
+.hud .kira { margin-left: auto; color: #9fe0d2; }
+.bar { width: 130px; height: 16px; background: #5a564c; }
+.bar i { display: block; height: 100%; background: #d9573f; }
+.room { display: flex; justify-content: space-between; align-items: end; padding: 14px 24px 8px; font-size: 38px; line-height: 1.1; border-bottom: 8px solid #7d6a52; }
+.room .me { font-size: 50px; }
+.desk { display: grid; grid-template-columns: 230px 1fr; gap: 20px; padding: 20px 24px; background: #cbb892; }
+.rules { align-self: start; padding: 14px 16px; background: #fff6b8; }
+.rules h2 { margin: 0 0 6px; font-size: 18px; }
+.rules ol { margin: 0 0 8px; padding-left: 20px; }
+.rules p { margin: 0; }
+.work { display: grid; gap: 12px; align-content: start; }
+
+.case { position: relative; min-height: 236px; padding: 16px 20px; background: #fffdf6; }
+.case.idle { display: grid; place-items: center; background: #ddcfb0; text-align: center; }
+.case h2 { margin: 0 0 8px; font-size: 18px; }
+.case dl { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; margin: 0; font-size: 19px; }
+.case dt { color: #5d584b; }
+.case dd { margin: 0; font-weight: 600; }
+.note { min-height: 26px; margin: 10px 0 0; }
+.note.wrong { color: #a3240f; font-weight: 600; }
+.note.kira { color: #0b6152; font-weight: 600; }
+.stamp { position: absolute; right: 24px; top: 34px; padding: 4px 14px; border: 4px solid; font-size: 25px; font-weight: 700; transform: rotate(-9deg); background: #fffdf6; }
+.stamp.no { color: #a3240f; }
+.stamp.yes { color: #1f6b34; }
+
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.controls .stand { grid-column: 1 / -1; background: #6b5637; }
+
+@media (max-width: 700px) {
+  .desk { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
+  .room { font-size: 26px; padding-inline: 12px; }
+  .room .me { font-size: 34px; }
+}
