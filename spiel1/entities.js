@@ -174,9 +174,11 @@ function talk(game, person) {
   person.quiet = c.personalCooldown / talkFactor;
   game.talkCooldown = c.globalCooldown / talkFactor;
   if (Math.random() < c.friendlyChance) {
-    say(person, pick(TEXTS.friendly));
+    const { text, gift } = pick(TEXTS.friendly);
+    say(person, text);
     changeDignity(game, c.friendlyDignity);
     game.stats.kind++;
+    if (gift) receiveGift(game, gift);
   } else {
     // Nicht zweimal hintereinander derselbe Spruch.
     game.lastInsult = pick(TEXTS.insults.filter((text) => text !== game.lastInsult));
@@ -186,44 +188,95 @@ function talk(game, person) {
   }
 }
 
+function receiveGift(game, gift) {
+  let n = CONFIG.people.gifts[gift];
+  if (gift === "bottles") {
+    n = Math.min(n, CONFIG.carryLimit - game.bottles);
+    if (!n) return addFloat(game, TEXTS.bagFull, game.player);
+    game.bottles += n;
+  } else if (gift === "money") {
+    earn(n);
+    n = euro(n);
+  } else {
+    game.energy = Math.min(CONFIG.energy.max, game.energy + n);
+  }
+  addFloat(game, fill(TEXTS.gifts[gift], { n }), game.player);
+}
+
 function drawPeople(ctx, game) {
   for (const person of game.people) drawEmoji(ctx, "🚶", person.x, person.y, 30);
 }
 
-// ---------- Security ----------
-function createGuard() {
-  return { ...MAP.guardPatrol[0], next: 1, calm: 0, chasing: false, bubble: null };
+// ---------- Polizei (Bahnhof) und privater Sicherheitsdienst (Park) ----------
+function createGuards(game) {
+  const kinds = game.privateGuardDays.includes(game.day) ? ["police", "private"] : ["police"];
+  return kinds.map((kind) => {
+    const { zone, patrol, exit } = MAP.guards[kind];
+    return { ...patrol[0], kind, zone, patrol, exit, next: 1, calm: 0, chasing: false, bubble: null, lastLine: null };
+  });
 }
 
-function updateGuard(game, dt) {
-  const c = CONFIG.guard;
-  const guard = game.guard;
+// An Tagen mit Design-Mülleimern gibt es im Park nichts zu bewachen.
+function choosePrivateGuardDays() {
+  const days = CONFIG.dayRules.flatMap((rule, i) => (rule.designBins ? [] : [i + 1]));
+  while (days.length > CONFIG.privateGuardDays) days.splice(Math.floor(Math.random() * days.length), 1);
+  return days;
+}
+
+function updateGuards(game, dt) {
+  for (const guard of game.guards) updateGuard(game, guard, dt);
+}
+
+function updateGuard(game, guard, dt) {
+  const c = CONFIG.guards[guard.kind];
+  const wasChasing = guard.chasing;
   updateBubble(guard, dt);
   guard.calm = Math.max(0, guard.calm - dt);
-  // Außerhalb des Bahnhofs ist man nicht mehr sein Problem.
-  guard.chasing = !guard.calm && inZone(game.player, "station") &&
+  // Außerhalb seiner Zone ist man nicht mehr sein Problem.
+  guard.chasing = !guard.calm && inZone(game.player, guard.zone) &&
     (guard.chasing || dist(guard, game.player) < c.sight);
   if (guard.chasing) {
+    if (!wasChasing) say(guard, pick(TEXTS.guards[guard.kind].shouts));
     moveTowards(guard, game.player, c.chaseSpeed, dt);
-    if (dist(guard, game.player) < c.catchRadius) expel(game);
-  } else if (moveTowards(guard, MAP.guardPatrol[guard.next], c.patrolSpeed, dt)) {
-    guard.next = (guard.next + 1) % MAP.guardPatrol.length;
+    if (dist(guard, game.player) < c.catchRadius) expel(game, guard);
+  } else if (moveTowards(guard, guard.patrol[guard.next], c.patrolSpeed, dt)) {
+    guard.next = (guard.next + 1) % guard.patrol.length;
   }
 }
 
-function expel(game) {
-  const guard = game.guard;
-  say(guard, pick(TEXTS.guard));
-  guard.calm = CONFIG.guard.escortTime + CONFIG.guard.cooldown;
+function expel(game, guard) {
+  const c = CONFIG.guards[guard.kind];
+  guard.lastLine = pick(TEXTS.guards[guard.kind].lines.filter((line) => line !== guard.lastLine));
+  say(guard, guard.lastLine);
+  guard.calm = c.escortTime + c.cooldown;
   guard.chasing = false;
-  Object.assign(game.player, MAP.guardExit);
-  game.action = { type: "expelled", time: 0, total: CONFIG.guard.escortTime };
+  Object.assign(game.player, guard.exit);
+  game.action = { type: "expelled", time: 0, total: c.escortTime };
+  if (c.dignity) {
+    changeDignity(game, -c.dignity);
+    game.stats.insults++;
+  }
+  const taken = Math.ceil(game.bottles * c.confiscate);
+  if (taken) {
+    game.bottles -= taken;
+    addFloat(game, fill(TEXTS.confiscated, { n: taken }), game.player);
+  }
 }
 
-function drawGuard(ctx, game) {
-  const guard = game.guard;
-  drawEmoji(ctx, "👮", guard.x, guard.y, 32);
-  if (guard.chasing) drawEmoji(ctx, "❗", guard.x, guard.y - 28, 18);
+function drawGuards(ctx, game) {
+  for (const guard of game.guards) {
+    if (guard.kind === "police") {
+      drawEmoji(ctx, "👮", guard.x, guard.y, 34);
+    } else {
+      // Warnfarbe, sonst geht der schwarze Anzug im Grün unter
+      ctx.fillStyle = "#f0a030";
+      ctx.beginPath();
+      ctx.arc(guard.x, guard.y, 23, 0, Math.PI * 2);
+      ctx.fill();
+      drawEmoji(ctx, "🕴️", guard.x, guard.y, 38);
+    }
+    if (guard.chasing) drawEmoji(ctx, "❗", guard.x + 20, guard.y - 14, 20);
+  }
 }
 
 // ---------- Zweiter Sammler (Fußballtag) ----------

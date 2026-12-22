@@ -26,6 +26,7 @@ function createGame() {
     hungry: false,  // gestern nichts gegessen
     pain: false,    // gestern keine Medikamente
     player: createPlayer(),
+    privateGuardDays: choosePrivateGuardDays(),
   };
   placeEveryone(g);
   return g;
@@ -35,7 +36,7 @@ function placeEveryone(g) {
   Object.assign(g.player, MAP.playerStart);
   g.bins = createBins(g);
   g.people = createPeople();
-  g.guard = createGuard();
+  g.guards = createGuards(g);
   g.rival = dayRule(g).rival ? { ...MAP.rivalStart, bin: null, searching: 0 } : null;
   g.machine = { broken: 0, wait: 0 };
   g.coffeeToday = false;
@@ -286,7 +287,7 @@ function update(dt) {
   else movePlayer(game, direction(), dt);
   updateBins(game, dt);
   updatePeople(game, dt);
-  updateGuard(game, dt);
+  updateGuards(game, dt);
   updateRival(game, dt);
   game.machine.broken -= dt;
   game.machine.wait -= dt;
@@ -299,12 +300,12 @@ function draw() {
   drawBins(ctx, game);
   drawMachine(ctx, game);
   drawPeople(ctx, game);
-  drawGuard(ctx, game);
+  drawGuards(ctx, game);
   if (game.rival) drawEmoji(ctx, "🧔", game.rival.x, game.rival.y, 32);
   drawPlayer(ctx, game);
   drawProgress(ctx, game);
   if (dayRule(game).rain) drawRain(ctx, game);
-  for (const who of [...game.people, game.guard]) drawBubble(ctx, who);
+  for (const who of [...game.people, ...game.guards]) drawBubble(ctx, who);
   drawFloats(ctx, game);
   drawHud(ctx, game);
 }

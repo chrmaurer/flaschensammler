@@ -181,6 +181,7 @@ function showMorning(game, onDone) {
     rent: euro(CONFIG.rent),
   };
   const lines = [t.events[game.day - 1]];
+  if (game.privateGuardDays.includes(game.day)) lines.push(t.privateGuard);
   if (game.hungry) lines.push(t.hungry);
   if (game.pain) lines.push(t.pain);
   lines.push(fill(game.day === CONFIG.days ? t.lastDay : t.money, values));

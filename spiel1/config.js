@@ -4,7 +4,7 @@ const CONFIG = {
   maxFrameTime: 0.05,          // s; verhindert Sprünge nach einem Tab-Wechsel
 
   days: 5,
-  dayLength: 120,              // Sekunden pro Spieltag
+  dayLength: 60,               // Sekunden pro Spieltag
   hoursPerDay: 6,              // so viele echte Arbeitsstunden stellt ein Spieltag dar
   dayStartHour: 14,            // Uhrzeit zu Beginn des Sammelns
 
@@ -13,17 +13,17 @@ const CONFIG = {
   rent: 45,
   foodPrice: 2.50,
   medsPrice: 4.00,
-  carryLimit: 12,
+  carryLimit: 16,
 
   player: {
-    speed: 160,                // px/s
-    tiredSpeed: 100,           // px/s bei wenig Energie
+    speed: 200,                // px/s
+    tiredSpeed: 125,           // px/s bei wenig Energie
     tiredBelow: 30,
     radius: 16,
     reach: 46,                 // so nah muss man an Mülleimer/Automat sein
   },
 
-  energy: { max: 100, perSecondWalking: 1, startHungry: 30 },
+  energy: { max: 100, perSecondWalking: 2, startHungry: 30 },
   painSpeedFactor: 0.72,       // Tempo am Tag nach einer Nacht ohne Medikamente
 
   dignity: {
@@ -33,47 +33,63 @@ const CONFIG = {
     hesitateBelow: 60,         // ab hier dauert das Suchen länger
   },
 
-  search: { time: 1.0, timeNoDignity: 2.5 },
+  search: { time: 0.6, timeNoDignity: 1.5 },
 
   bins: {
     findChance: { station: 0.8, park: 0.65, street: 0.6 },
-    amount: [2, 4],
-    refill: [15, 30],          // Sekunden
+    amount: [3, 6],
+    refill: [8, 16],          // Sekunden
     besideChance: 0.06,        // Flasche steht neben statt im Mülleimer (pro Nachfüllen)
   },
 
   machine: {
-    timePerBottle: 0.14,       // Rattern des Zählers
+    timePerBottle: 0.07,       // Rattern des Zählers
     brokenChance: 0.10,        // pro Abgabe-Versuch
-    brokenTime: 8,             // s außer Betrieb
+    brokenTime: 5,             // s außer Betrieb
     rejectEvery: 5,            // jede x-te Dose wird nicht erkannt
-    limitWait: 20,             // s Wartezeit, wenn das Abgabelimit erreicht ist
+    limitWait: 9,             // s Wartezeit, wenn das Abgabelimit erreicht ist
   },
 
-  coffee: { chance: 0.12, energy: 15, dignity: 15 }, // pro Abgabe, höchstens 1× am Tag
+  coffee: { chance: 0.15, energy: 15, dignity: 15 }, // pro Abgabe, höchstens 1× am Tag
 
   people: {
-    count: 5,
-    speed: [45, 70],
+    count: 7,
+    speed: [55, 85],
     pause: [0.5, 3],
     parkChance: 0.45,          // Anteil der Wege, die in den Park führen
-    talkRadius: 45,
-    personalCooldown: 25,      // s, bis dieselbe Person wieder etwas sagt
-    globalCooldown: 10,         // s zwischen zwei Sprüchen
-    friendlyChance: 0.08,
+    talkRadius: 60,
+    personalCooldown: 10,      // s, bis dieselbe Person wieder etwas sagt
+    globalCooldown: 3.5,         // s zwischen zwei Sprüchen
+    friendlyChance: 0.25,        // Anteil der Begegnungen, die nett sind
     friendlyDignity: 8,
+    gifts: { bottles: 2, money: 1, food: 20 }, // Flaschen, €, Energie
   },
 
-  guard: {
-    patrolSpeed: 60,
-    chaseSpeed: 125,
-    sight: 120,
-    catchRadius: 26,
-    escortTime: 4,             // s, die man nach dem Erwischen verliert
-    cooldown: 6,               // s, bis er wieder aufmerksam wird
+  guards: {
+    police: {                  // jeden Tag am Bahnhof
+      patrolSpeed: 75,
+      chaseSpeed: 155,
+      sight: 110,
+      catchRadius: 26,
+      escortTime: 2,           // s, die man nach dem Erwischen verliert
+      cooldown: 5,             // s, bis er wieder aufmerksam wird
+      dignity: 0,
+      confiscate: 0,
+    },
+    private: {                 // an manchen Tagen im Park
+      patrolSpeed: 90,
+      chaseSpeed: 180,
+      sight: 135,
+      catchRadius: 28,
+      escortTime: 3,
+      cooldown: 4,
+      dignity: 10,             // so viel Würde kostet sein Ton
+      confiscate: 0.5,         // Anteil der Flaschen, den er abnimmt
+    },
   },
+  privateGuardDays: 2,         // an so vielen zufälligen Tagen kommt der private Dienst
 
-  rival: { speed: 95, searchTime: 1.5 },
+  rival: { speed: 120, searchTime: 1 },
 
   // Regel des Tages (Index 0 = Tag 1). Texte dazu stehen in texts.js.
   dayRules: [
@@ -87,8 +103,8 @@ const CONFIG = {
   touch: { deadZone: 10, radius: 46 },              // px am Bildschirm
   smallScreen: { below: 700, textScale: 1.75 },     // Spielfeld schmaler als below: größere Schrift
 
-  bubbleTime: 2.8,             // s, die eine Sprechblase stehen bleibt
+  bubbleTime: 2.5,             // s, die eine Sprechblase stehen bleibt
   cardGuardTime: 0.5,          // s, in denen eine neue Karte noch keine Eingabe annimmt
   floatTime: 1.6,              // s, die eine Meldung stehen bleibt
-  pixelsPerKm: 1400,           // Umrechnung der Laufstrecke für die Bilanz
+  pixelsPerKm: 1000,           // Umrechnung der Laufstrecke für die Bilanz
 };
