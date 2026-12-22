@@ -5,7 +5,7 @@ const TEXTS = {
   zones: { station: "Bahnhof", park: "Park", street: "Wohnstraße", market: "Supermarkt" },
 
   title: {
-    heading: "Der Flaschensammler",
+    heading: "Knapp daneben",
     lines: [
       "Fünf Tage. Am Freitag ist die Miete fällig: {rent}.",
       "Bewegen: WASD oder Pfeiltasten. Mülleimer durchsuchen und Flaschen abgeben: Leertaste.",
