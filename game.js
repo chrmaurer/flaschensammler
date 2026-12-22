@@ -22,7 +22,7 @@ function createGame() {
     talkCooldown: 0,
     lastInsult: null,
     itemsInserted: 0,
-    stats: { insults: 0, kind: 0 },
+    stats: { insults: 0, kind: 0, binsSearched: 0, earned: 0, time: 0 },
     hungry: false,  // gestern nichts gegessen
     pain: false,    // gestern keine Medikamente
     player: createPlayer(),
@@ -147,6 +147,7 @@ function pickUpBeside(bin) {
 }
 
 function finishSearch(bin) {
+  game.stats.binsSearched++;
   const taken = Math.min(bin.items, CONFIG.carryLimit - game.bottles);
   game.bottles += taken;
   addFloat(game, taken ? fill(TEXTS.found, { n: taken }) : TEXTS.empty, bin);
@@ -169,7 +170,10 @@ function depositBottle() {
   game.bottles--;
   game.itemsInserted++;
   if (game.itemsInserted % CONFIG.machine.rejectEvery === 0) addFloat(game, TEXTS.rejected, MAP.machine);
-  else earn(CONFIG.deposit);
+  else {
+    earn(CONFIG.deposit);
+    game.stats.earned += CONFIG.deposit;
+  }
 }
 
 function maybeCoffee() {
@@ -208,6 +212,7 @@ function updateAction(dt) {
 function update(dt) {
   if (state !== "collect") return;
   game.time = Math.min(game.time + dt, CONFIG.dayLength);
+  game.stats.time += dt;
   if (game.action) updateAction(dt);
   else movePlayer(game, direction(), dt);
   updateBins(game, dt);

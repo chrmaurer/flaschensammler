@@ -11,7 +11,7 @@ function drawZones(ctx) {
   }
 }
 
-const euro = (value) => value.toFixed(2).replace(".", ",") + " €";
+const euro = (value) => value.toFixed(2).replace(".", ",") + "\u00a0€";
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
 function clockTime(game) {
@@ -238,8 +238,19 @@ function showRentDue(game, onDone) {
 
 function showSummary(game, onDone) {
   const t = TEXTS.summary;
+  const { stats } = game;
   const missing = CONFIG.rent - game.money;
+  const hours = (stats.time / CONFIG.dayLength) * CONFIG.hoursPerDay;
   const lines = [
+    fill(t.work, {
+      days: CONFIG.days,
+      km: Math.round(game.player.walked / CONFIG.pixelsPerKm),
+      bins: stats.binsSearched,
+      earned: euro(stats.earned),
+    }),
+    fill(t.hourly, { hourly: euro(stats.earned / hours) }),
+    fill(t.insults, stats),
+    fill(t.kind, stats),
     fill(t.rent, { rent: euro(CONFIG.rent) }) + " " +
       (missing > 0 ? fill(t.rentMissing, { missing: euro(missing) }) : t.rentPaid),
   ];

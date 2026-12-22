@@ -32,7 +32,7 @@ const TEXTS = {
   evening: {
     heading: "{weekday}, {time} Uhr",
     money: "In der Tasche: {money}.",
-    bottles: "Dazu {bottles} Flaschen. Der Automat hat schon zu.",
+    bottles: "Nicht abgegebene Flaschen: {bottles}. Der Automat hat schon zu.",
     food: "Essen",
     foodNote: "Sonst startest du morgen mit weniger Energie.",
     meds: "Medikamente gegen Rückenschmerzen",

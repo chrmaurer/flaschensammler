@@ -23,22 +23,22 @@ const CONFIG = {
     reach: 46,                 // so nah muss man an Mülleimer/Automat sein
   },
 
-  energy: { max: 100, perSecondWalking: 1, startHungry: 60 },
-  painSpeedFactor: 0.85,       // Tempo am Tag nach einer Nacht ohne Medikamente
+  energy: { max: 100, perSecondWalking: 1, startHungry: 30 },
+  painSpeedFactor: 0.72,       // Tempo am Tag nach einer Nacht ohne Medikamente
 
   dignity: {
     max: 100,
     perInsult: 8,
-    perNight: 15,              // Erholung über Nacht
+    perNight: 25,              // Erholung über Nacht
     hesitateBelow: 60,         // ab hier dauert das Suchen länger
   },
 
   search: { time: 1.0, timeNoDignity: 2.5 },
 
   bins: {
-    findChance: { station: 0.8, park: 0.55, street: 0.55 },
-    amount: [1, 3],
-    refill: [20, 40],          // Sekunden
+    findChance: { station: 0.8, park: 0.65, street: 0.6 },
+    amount: [2, 4],
+    refill: [15, 30],          // Sekunden
     besideChance: 0.06,        // Flasche steht neben statt im Mülleimer (pro Nachfüllen)
   },
 
@@ -57,9 +57,9 @@ const CONFIG = {
     speed: [45, 70],
     pause: [0.5, 3],
     parkChance: 0.45,          // Anteil der Wege, die in den Park führen
-    talkRadius: 65,
-    personalCooldown: 14,      // s, bis dieselbe Person wieder etwas sagt
-    globalCooldown: 5,         // s zwischen zwei Sprüchen
+    talkRadius: 45,
+    personalCooldown: 25,      // s, bis dieselbe Person wieder etwas sagt
+    globalCooldown: 10,         // s zwischen zwei Sprüchen
     friendlyChance: 0.08,
     friendlyDignity: 8,
   },
@@ -87,5 +87,5 @@ const CONFIG = {
   bubbleTime: 2.8,             // s, die eine Sprechblase stehen bleibt
   cardGuardTime: 0.5,          // s, in denen eine neue Karte noch keine Eingabe annimmt
   floatTime: 1.6,              // s, die eine Meldung stehen bleibt
-  pixelsPerKm: 1800,           // Umrechnung der Laufstrecke für die Bilanz
+  pixelsPerKm: 1400,           // Umrechnung der Laufstrecke für die Bilanz
 };
