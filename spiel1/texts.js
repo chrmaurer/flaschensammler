@@ -10,6 +10,7 @@ const TEXTS = {
       "Fünf Tage. Am Freitag ist die Miete fällig: {rent}.",
       "Bewegen: WASD oder Pfeiltasten. Mülleimer durchsuchen und Flaschen abgeben: Leertaste.",
     ],
+    touchControls: "Bewegen: Finger irgendwo auflegen und ziehen. Suchen und Abgeben: Knopf rechts unten.",
     button: "Montag beginnen",
   },
 
@@ -75,6 +76,9 @@ const TEXTS = {
     "Aufenthalt nur mit gültigem Fahrschein.",
     "Hausordnung, Punkt 7. Ich hab sie auch nicht geschrieben.",
   ],
+
+  touchSearch: "Suchen",
+  touchDeposit: "Abgeben",
 
   found: "+{n}",
   empty: "Leer",

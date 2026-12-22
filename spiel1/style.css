@@ -66,3 +66,51 @@ body {
 .option .what { flex: 1; }
 .option small { display: block; line-height: 1.35; }
 .option .price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Handy und Tablet ---------- */
+#touch { position: fixed; inset: 0; touch-action: none; }
+#act {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border: 3px solid #f1ecdf;
+  border-radius: 50%;
+  background: rgba(38, 36, 31, .8);
+  color: #f1ecdf;
+  font: 600 16px system-ui, "Segoe UI", sans-serif;
+  touch-action: none;
+}
+#act:active { background: #8f3f10; }
+#stick {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  border: 3px solid rgba(241, 236, 223, .7);
+  border-radius: 50%;
+  background: rgba(38, 36, 31, .35);
+  pointer-events: none;
+}
+#stick i { position: absolute; left: 23px; top: 23px; width: 40px; height: 40px; border-radius: 50%; background: #f1ecdf; }
+
+.touch { overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.touch #back { position: relative; z-index: 1; }
+.touch #overlay { position: fixed; z-index: 2; }
+.touch .card button { touch-action: manipulation; }
+
+@media (max-width: 700px), (max-height: 500px) {
+  .touch .card { padding: 16px 20px; }
+  .touch .card h1 { font-size: 22px; }
+}
+/* Hochformat: Spielfeld oben, darunter Platz für die Daumen */
+@media (orientation: portrait) {
+  .touch { align-content: start; }
+}
+/* Querformat: Spielfeld über die volle Höhe, Bedienung an den Seiten */
+@media (orientation: landscape) and (max-height: 500px) {
+  .touch #frame { width: min(100vw, 150vh); width: min(100vw, 150dvh); }
+  .touch #back { position: fixed; left: 0; top: 0; width: 74px; padding: 8px; font-size: 14px; line-height: 1.25; }
+}

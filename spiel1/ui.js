@@ -1,10 +1,21 @@
 // HUD, Textkarten, Entscheidungsdialog, Bilanz.
+// Am Handy wird das Spielfeld stark verkleinert, dafür wächst die Schrift darin.
+let textScale = 1;
+function updateTextScale() {
+  const { below, textScale: big } = CONFIG.smallScreen;
+  textScale = document.getElementById("game").clientWidth < below ? big : 1;
+}
+window.addEventListener("resize", updateTextScale);
+updateTextScale();
+
+const textFont = (size, weight = 400) => `${weight} ${size * textScale}px system-ui, sans-serif`;
+
 function drawZones(ctx) {
   for (const [name, z] of Object.entries(MAP.zones)) {
     ctx.fillStyle = z.color;
     ctx.fillRect(z.x, z.y, z.w, z.h);
     ctx.fillStyle = "rgba(0,0,0,.45)";
-    ctx.font = "600 15px system-ui, sans-serif";
+    ctx.font = textFont(15, 600);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillText(TEXTS.zones[name], z.x + 14, z.y + z.h - 14);
@@ -24,8 +35,9 @@ function drawMachine(ctx, game) {
   const m = MAP.machine;
   drawEmoji(ctx, "🏧", m.x, m.y, 44);
   const limit = dayRule(game).depositLimit;
-  drawLabel(ctx, game.machine.broken > 0 ? TEXTS.machineBroken : TEXTS.machineSign, m.x, m.y + 36);
-  if (limit) drawLabel(ctx, fill(TEXTS.limitSign, { n: limit }), m.x, m.y + 60);
+  const y = m.y + 25 + 11 * textScale;
+  drawLabel(ctx, game.machine.broken > 0 ? TEXTS.machineBroken : TEXTS.machineSign, m.x, y);
+  if (limit) drawLabel(ctx, fill(TEXTS.limitSign, { n: limit }), m.x, y + 24 * textScale);
 }
 
 function drawRain(ctx, game) {
@@ -44,13 +56,14 @@ function drawRain(ctx, game) {
 }
 
 function drawLabel(ctx, text, x, y) {
-  ctx.font = "600 14px system-ui, sans-serif";
+  const h = 22 * textScale;
+  ctx.font = textFont(14, 600);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const w = ctx.measureText(text).width + 14;
   const left = clamp(x - w / 2, 4, CONFIG.field.width - w - 4);
   ctx.fillStyle = "rgba(30,30,28,.82)";
-  ctx.fillRect(left, y - 11, w, 22);
+  ctx.fillRect(left, y - h / 2, w, h);
   ctx.fillStyle = "#f6f1e4";
   ctx.fillText(text, left + w / 2, y);
 }
@@ -85,26 +98,31 @@ function drawHud(ctx, game) {
   ctx.fillStyle = "#26241f";
   ctx.fillRect(0, 0, CONFIG.field.width, CONFIG.field.hudHeight);
   ctx.fillStyle = "#f1ecdf";
-  ctx.font = "600 17px system-ui, sans-serif";
+  const small = textScale > 1;
+  ctx.font = small ? "600 27px system-ui, sans-serif" : "600 17px system-ui, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  const weekday = TEXTS.weekdays[game.day - 1];
+  const weekday = small ? TEXTS.weekdays[game.day - 1].slice(0, 2) : TEXTS.weekdays[game.day - 1];
   ctx.fillText(fill(TEXTS.hud.clock, { weekday, time: clockTime(game) }), 16, mid);
-  ctx.fillText(`${euro(game.money)} / ${euro(CONFIG.rent)}`, 236, mid);
-  ctx.fillText(`${game.bottles}/${CONFIG.carryLimit}`, 450, mid);
-  drawEmoji(ctx, "💶", 218, mid, 18);
-  drawEmoji(ctx, "🍾", 436, mid, 18);
+  // Am Handy ohne Miete, die steht auf der Morgenkarte.
+  const money = small ? euro(game.money) : `${euro(game.money)} / ${euro(CONFIG.rent)}`;
+  ctx.fillText(money, small ? 222 : 236, mid);
+  ctx.fillText(`${game.bottles}/${CONFIG.carryLimit}`, small ? 420 : 450, mid);
+  drawEmoji(ctx, "💶", small ? 200 : 218, mid, small ? 27 : 18);
+  drawEmoji(ctx, "🍾", small ? 398 : 436, mid, small ? 27 : 18);
   drawBar(ctx, "⚡", TEXTS.hud.energy, game.energy, CONFIG.energy.max, 540, "#a86f0c");
   drawBar(ctx, "❤️", TEXTS.hud.dignity, game.dignity, CONFIG.dignity.max, 760, "#b23a3a");
 }
 
 function drawBar(ctx, emoji, label, value, max, x, color) {
   const mid = CONFIG.field.hudHeight / 2;
-  drawEmoji(ctx, emoji, x, mid, 18);
+  const small = textScale > 1;
+  drawEmoji(ctx, emoji, small ? x - 6 : x, mid, small ? 27 : 18);
   ctx.fillStyle = "#4a473f";
   ctx.fillRect(x + 16, mid - 9, 150, 18);
   ctx.fillStyle = color;
   ctx.fillRect(x + 16, mid - 9, 150 * (value / max), 18);
+  if (small) return;
   ctx.fillStyle = "#fff";
   ctx.font = "600 12px system-ui, sans-serif";
   ctx.textAlign = "left";
@@ -138,7 +156,7 @@ function showCard({ heading, lines, extra = [], button, onDone }) {
   overlay.replaceChildren(card);
   overlay.hidden = false;
   overlay.scrollTop = 0;
-  primary.focus();
+  primary.focus({ preventScroll: true });
 }
 
 // Wer beim Tagesende noch Leertaste gedrückt hält, soll die Karte nicht wegklicken.
@@ -148,7 +166,8 @@ overlay.addEventListener("keydown", (e) => {
 
 function showTitle(onDone) {
   const t = TEXTS.title;
-  const lines = t.lines.map((line) => fill(line, { rent: euro(CONFIG.rent) }));
+  const texts = isTouch ? [t.lines[0], t.touchControls] : t.lines;
+  const lines = texts.map((line) => fill(line, { rent: euro(CONFIG.rent) }));
   showCard({ heading: t.heading, lines, button: t.button, onDone });
 }
 
@@ -271,10 +290,11 @@ function wrapText(ctx, text, maxWidth) {
 
 function drawBubble(ctx, who) {
   if (!who.bubble) return;
-  ctx.font = "15px system-ui, sans-serif";
-  const lines = wrapText(ctx, who.bubble.text, 190);
+  ctx.font = textFont(15);
+  const lines = wrapText(ctx, who.bubble.text, 190 * textScale);
   const w = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 20;
-  const h = lines.length * 19 + 12;
+  const lineHeight = 19 * textScale;
+  const h = lines.length * lineHeight + 12;
   const x = clamp(who.x - w / 2, 4, CONFIG.field.width - w - 4);
   const above = who.y - 26 - h > CONFIG.field.hudHeight;
   const y = above ? who.y - 26 - h : who.y + 26;
@@ -289,5 +309,5 @@ function drawBubble(ctx, who) {
   ctx.fillStyle = "#26241f";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  lines.forEach((line, i) => ctx.fillText(line, x + 10, y + 16 + i * 19));
+  lines.forEach((line, i) => ctx.fillText(line, x + 10, y + 6 + (i + 0.5) * lineHeight));
 }

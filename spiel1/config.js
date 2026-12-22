@@ -84,6 +84,9 @@ const CONFIG = {
     { rival: true, findBonus: 0.2, extraBottles: 1 },
   ],
 
+  touch: { deadZone: 10, radius: 46 },              // px am Bildschirm
+  smallScreen: { below: 700, textScale: 1.75 },     // Spielfeld schmaler als below: größere Schrift
+
   bubbleTime: 2.8,             // s, die eine Sprechblase stehen bleibt
   cardGuardTime: 0.5,          // s, in denen eine neue Karte noch keine Eingabe annimmt
   floatTime: 1.6,              // s, die eine Meldung stehen bleibt
