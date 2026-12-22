@@ -10,18 +10,6 @@ updateTextScale();
 
 const textFont = (size, weight = 400) => `${weight} ${size * textScale}px system-ui, sans-serif`;
 
-function drawZones(ctx) {
-  for (const [name, z] of Object.entries(MAP.zones)) {
-    ctx.fillStyle = z.color;
-    ctx.fillRect(z.x, z.y, z.w, z.h);
-    ctx.fillStyle = "rgba(0,0,0,.45)";
-    ctx.font = textFont(15, 600);
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText(TEXTS.zones[name], z.x + 14, z.y + z.h - 14);
-  }
-}
-
 const euro = (value) => value.toFixed(2).replace(".", ",") + "\u00a0€";
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
@@ -33,7 +21,7 @@ function clockTime(game) {
 
 function drawMachine(ctx, game) {
   const m = MAP.machine;
-  drawEmoji(ctx, "🏧", m.x, m.y, 44);
+  drawDepositMachine(ctx, m, game.machine.broken > 0);
   const limit = dayRule(game).depositLimit;
   const y = m.y + 25 + 11 * textScale;
   drawLabel(ctx, game.machine.broken > 0 ? TEXTS.machineBroken : TEXTS.machineSign, m.x, y);
@@ -71,7 +59,7 @@ function drawLabel(ctx, text, x, y) {
 // Kurze Meldung, die über einer Stelle aufsteigt.
 function addFloat(game, text, pos) {
   game.floats = game.floats.filter((f) => f.pos !== pos); // pro Stelle nur die neueste
-  game.floats.push({ text, pos, x: pos.x, y: pos.y - 36, age: 0 });
+  game.floats.push({ text, pos, x: pos.x, y: pos.y - 44, age: 0 });
 }
 
 function updateFloats(game, dt) {
@@ -88,9 +76,9 @@ function drawProgress(ctx, game) {
   if (!a || a.type === "deposit") return;
   const { x, y } = game.player;
   ctx.fillStyle = "rgba(30,30,28,.82)";
-  ctx.fillRect(x - 26, y - 34, 52, 9);
+  ctx.fillRect(x - 26, y - 50, 52, 9);
   ctx.fillStyle = "#f3c74f";
-  ctx.fillRect(x - 24, y - 32, 48 * Math.min(a.time / a.total, 1), 5);
+  ctx.fillRect(x - 24, y - 48, 48 * Math.min(a.time / a.total, 1), 5);
 }
 
 function drawHud(ctx, game) {
@@ -297,8 +285,8 @@ function drawBubble(ctx, who) {
   const lineHeight = 19 * textScale;
   const h = lines.length * lineHeight + 12;
   const x = clamp(who.x - w / 2, 4, CONFIG.field.width - w - 4);
-  const above = who.y - 26 - h > CONFIG.field.hudHeight;
-  const y = above ? who.y - 26 - h : who.y + 26;
+  const above = who.y - 40 - h > CONFIG.field.hudHeight;
+  const y = above ? who.y - 40 - h : who.y + 32;
   const edge = above ? y + h : y;
   ctx.fillStyle = "#fffdf6";
   ctx.fillRect(x, y, w, h);

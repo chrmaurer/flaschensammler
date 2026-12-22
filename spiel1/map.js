@@ -1,10 +1,10 @@
 // Positionen von Zonen, Mülleimern, Automat und Wegpunkten.
 const MAP = {
   zones: {
-    station: { x: 0,   y: 48,  w: 470, h: 282, color: "#8d9097" },
-    park:    { x: 470, y: 48,  w: 490, h: 282, color: "#7f9f6a" },
-    street:  { x: 0,   y: 330, w: 590, h: 310, color: "#a99c88" },
-    market:  { x: 590, y: 330, w: 370, h: 310, color: "#b9a77a" },
+    station: { x: 0,   y: 48,  w: 470, h: 282, sign: "#1f4e8c", icon: "🚉" },
+    park:    { x: 470, y: 48,  w: 490, h: 282, sign: "#2f6b36", icon: "🌳" },
+    street:  { x: 0,   y: 330, w: 590, h: 310, sign: "#6b4a32", icon: "🏠" },
+    market:  { x: 590, y: 330, w: 370, h: 310, sign: "#a32a2a", icon: "🛒" },
   },
   bins: [
     { x: 70,  y: 130, zone: "station" },

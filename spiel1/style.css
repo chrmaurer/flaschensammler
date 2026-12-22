@@ -67,6 +67,27 @@ body {
 .option small { display: block; line-height: 1.35; }
 .option .price { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* ---------- Chatverlauf, nur am Computer ---------- */
+#chat { display: none; }
+@media (min-width: 1000px) {
+  body:not(.touch) #layout { display: grid; grid-template-columns: auto 300px; }
+  body:not(.touch) #frame { width: min(960px, 100vw - 300px, (100vh - 44px) * 1.5); }
+  body:not(.touch) #chat { display: flex; flex-direction: column; height: 0; min-height: 100%; background: #26282b; }
+}
+#chat h2 { margin: 0; padding: 11px 16px; font-size: 16px; line-height: 1.4; background: #26241f; border-bottom: 1px solid #45484d; }
+#chat-list { flex: 1; min-height: 0; margin: 0; padding: 12px; overflow-y: auto; list-style: none; font-size: 15px; line-height: 1.38; }
+#chat-list p { margin: 0; }
+.chat-empty, .chat-note { padding: 2px 8px 12px; color: #b9b4a7; text-align: center; font-size: 14px; }
+.chat-day { margin: 6px 0 12px; text-align: center; font-weight: 600; }
+.chat-message { display: grid; grid-template-columns: 36px 1fr; gap: 8px; margin-bottom: 10px; }
+.chat-message canvas { width: 36px; height: 36px; border-radius: 50%; background: #a3a7ae; }
+.chat-message > div { padding: 7px 11px 8px; border-radius: 4px 12px 12px 12px; color: #26241f; }
+.chat-message.mean > div { background: #f3cfc6; }
+.chat-message.kind > div { background: #d3e8cb; }
+.chat-message.official > div { background: #cfdcf0; }
+.chat-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.chat-head time { font-variant-numeric: tabular-nums; }
+
 /* ---------- Handy und Tablet ---------- */
 #touch { position: fixed; inset: 0; touch-action: none; }
 #act {

@@ -191,6 +191,12 @@ const TEXTS = {
   machineSign: "Leergut",
   limitSign: "Max. {n} Flaschen",
 
+  chat: {
+    title: "Was die Leute sagen",
+    empty: "Noch hat niemand mit dir geredet.",
+    names: { man: "Passant", woman: "Passantin", police: "Polizist", private: "Sicherheitsdienst", clerk: "Mitarbeiterin", rival: "Der andere Sammler", dog: "Mann mit Hund" },
+  },
+
   hud: { energy: "Energie", dignity: "Würde", clock: "{weekday} {time}" },
 
   summary: {

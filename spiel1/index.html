@@ -7,10 +7,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="layout">
   <main id="frame">
     <canvas id="game" aria-label="Spielfeld"></canvas>
     <div id="overlay" hidden></div>
   </main>
+  <aside id="chat">
+    <h2 id="chat-title"></h2>
+    <ol id="chat-list" aria-labelledby="chat-title"></ol>
+  </aside>
+  </div>
   <div id="touch" hidden>
     <div id="stick" hidden><i></i></div>
     <button id="act" type="button"></button>
@@ -22,6 +28,9 @@
   <script src="map.js"></script>
   <script src="entities.js"></script>
   <script src="ui.js"></script>
+  <script src="figures.js"></script>
+  <script src="scenery.js"></script>
+  <script src="chat.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -138,6 +138,7 @@ const CONFIG = {
   touch: { deadZone: 10, radius: 46 },              // px am Bildschirm
   smallScreen: { below: 700, textScale: 1.75 },     // Spielfeld schmaler als below: größere Schrift
 
+  chatLimit: 200,              // so viele Einträge behält der Chatverlauf
   bubbleTime: 2.5,             // s, die eine Sprechblase stehen bleibt
   cardGuardTime: 0.5,          // s, in denen eine neue Karte noch keine Eingabe annimmt
   floatTime: 1.6,              // s, die eine Meldung stehen bleibt

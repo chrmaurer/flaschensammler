@@ -41,11 +41,6 @@ function movePlayer(game, dir, dt, speed = playerSpeed(game)) {
   game.energy = Math.max(0, game.energy - CONFIG.energy.perSecondWalking * dt);
 }
 
-function drawPlayer(ctx, game) {
-  const p = game.player;
-  drawEmoji(ctx, "🧓", p.x, p.y - Math.abs(Math.sin(p.walked / 14)) * 4, 34);
-}
-
 // ---------- Mülleimer ----------
 function createBins(game) {
   return MAP.bins.map((pos) => {
@@ -82,14 +77,12 @@ function updateBins(game, dt) {
 
 function drawBins(ctx, game) {
   for (const bin of game.bins) {
-    if (bin.beside) drawEmoji(ctx, "🍾", bin.x + 24, bin.y + 8, 18);
+    if (bin.beside) drawBottle(ctx, bin.x + 24, bin.y + 6);
     if (isDesignBin(game, bin)) {
       drawDesignBin(ctx, bin);
       continue;
     }
-    ctx.globalAlpha = bin.searched ? 0.4 : 1;   // blass = vor Kurzem durchsucht
-    drawEmoji(ctx, "🗑️", bin.x, bin.y, 30);
-    ctx.globalAlpha = 1;
+    drawBin(ctx, bin);
   }
 }
 
@@ -130,7 +123,9 @@ function moveTowards(who, target, speed, dt) {
   return false;
 }
 
-function say(who, text) {
+// tone färbt den Eintrag im Chatverlauf: mean | kind | official
+function say(who, text, tone) {
+  chatMessage(game, who, text, tone);
   who.bubble = { text, left: CONFIG.bubbleTime };
 }
 
@@ -148,7 +143,7 @@ function createPeople() {
   return Array.from({ length: CONFIG.people.count }, () => {
     let spot;
     do spot = randomSpot(); while (dist(spot, MAP.playerStart) < CONFIG.people.talkRadius * 2);
-    return { ...spot, target: randomSpot(), speed: rand(...CONFIG.people.speed), pause: 0, quiet: 0, bubble: null };
+    return { ...spot, target: randomSpot(), role: "person", look: randomLook(), speed: rand(...CONFIG.people.speed), pause: 0, quiet: 0, bubble: null };
   });
 }
 
@@ -175,14 +170,14 @@ function talk(game, person) {
   game.talkCooldown = c.globalCooldown / talkFactor;
   if (Math.random() < c.friendlyChance) {
     const { text, gift } = pick(TEXTS.friendly);
-    say(person, text);
+    say(person, text, "kind");
     changeDignity(game, c.friendlyDignity);
     game.stats.kind++;
     if (gift) receiveGift(game, gift);
   } else {
     // Nicht zweimal hintereinander derselbe Spruch.
     game.lastInsult = pick(TEXTS.insults.filter((text) => text !== game.lastInsult));
-    say(person, game.lastInsult);
+    say(person, game.lastInsult, "mean");
     changeDignity(game, -CONFIG.dignity.perInsult);
     game.stats.insults++;
   }
@@ -200,21 +195,18 @@ function receiveGift(game, gift) {
   } else {
     game.energy = Math.min(CONFIG.energy.max, game.energy + n);
   }
-  addFloat(game, fill(TEXTS.gifts[gift], { n }), game.player);
-}
-
-function drawPeople(ctx, game) {
-  for (const person of game.people) drawEmoji(ctx, "🚶", person.x, person.y, 30);
+  const message = fill(TEXTS.gifts[gift], { n });
+  addFloat(game, message, game.player);
+  chatNote(message);
 }
 
 // ---------- Polizei (Bahnhof), Mitarbeiterin (Supermarkt), privater Sicherheitsdienst (Park) ----------
-const GUARD_EMOJI = { police: "👮", clerk: "🙎‍♀️", private: "🕴️" };
 
 function createGuards(game) {
   const kinds = game.privateGuardDays.includes(game.day) ? ["police", "clerk", "private"] : ["police", "clerk"];
   return kinds.map((kind) => {
     const { zone, patrol, exit } = MAP.guards[kind];
-    return { ...patrol[0], kind, zone, patrol, exit, next: 1, calm: 0, chasing: false, bubble: null, lastLine: null };
+    return { ...patrol[0], kind, role: kind, zone, patrol, exit, next: 1, calm: 0, chasing: false, bubble: null, lastLine: null };
   });
 }
 
@@ -264,21 +256,9 @@ function expel(game, guard) {
   const taken = Math.ceil(game.bottles * c.confiscate);
   if (taken) {
     game.bottles -= taken;
-    addFloat(game, fill(TEXTS.confiscated, { n: taken }), game.player);
-  }
-}
-
-function drawGuards(ctx, game) {
-  for (const guard of game.guards) {
-    if (guard.kind === "private") {
-      // Warnfarbe, sonst geht der schwarze Anzug im Grün unter
-      ctx.fillStyle = "#f0a030";
-      ctx.beginPath();
-      ctx.arc(guard.x, guard.y, 23, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawEmoji(ctx, GUARD_EMOJI[guard.kind], guard.x, guard.y, 36);
-    if (guard.chasing) drawEmoji(ctx, "❗", guard.x + 20, guard.y - 14, 20);
+    const message = fill(TEXTS.confiscated, { n: taken });
+    addFloat(game, message, game.player);
+    chatNote(message);
   }
 }
 
@@ -287,7 +267,7 @@ const chooseRivalDays = () => chooseDays(CONFIG.rival.extraDays, (rule) => !rule
 
 function createRival(game) {
   if (!dayRule(game).rival && !game.rivalDays.includes(game.day)) return null;
-  return { ...MAP.rivalStart, bin: null, searching: 0, pause: 0, quiet: 0, gave: false, bubble: null };
+  return { ...MAP.rivalStart, role: "rival", bin: null, searching: 0, pause: 0, quiet: 0, gave: false, bubble: null };
 }
 
 function updateRival(game, dt) {
@@ -351,7 +331,9 @@ function rivalTalk(game, rival) {
   if (line.gift) rival.gave = true;
   if (line.gift === "bottles") {
     game.bottles += c.giftBottles;
-    addFloat(game, fill(TEXTS.gifts.bottles, { n: c.giftBottles }), game.player);
+    const message = fill(TEXTS.gifts.bottles, { n: c.giftBottles });
+    addFloat(game, message, game.player);
+    chatNote(message);
   } else if (line.gift === "leftover") {
     game.bins[MAP.leftoverBin].beside = true;
   }
@@ -362,7 +344,7 @@ const chooseDogArrival = () => (Math.random() < CONFIG.dog.dayChance ? rand(...C
 
 function createDogWalker() {
   const route = pick(MAP.dogRoutes);
-  return { ...route[0], route, next: 1, calm: 0, bubble: null, dog: { ...route[0], chasing: false } };
+  return { ...route[0], role: "dog", route, next: 1, calm: 0, bubble: null, dog: { ...route[0], chasing: false } };
 }
 
 function updateDogWalker(game, dt) {
@@ -416,12 +398,4 @@ function chaseAway(game, owner) {
   if (end.x < 0 || end.x > width) dir.x *= -1;
   if (end.y < CONFIG.field.hudHeight || end.y > height) dir.y *= -1;
   game.action = { type: "fleeing", time: 0, total: c.fleeTime, dir };
-}
-
-function drawDogWalker(ctx, game) {
-  const owner = game.dogWalker;
-  if (!owner) return;
-  drawEmoji(ctx, "👨‍🦲", owner.x, owner.y, 34);
-  drawEmoji(ctx, "🐕", owner.dog.x, owner.dog.y, 32);
-  if (owner.dog.chasing) drawEmoji(ctx, "❗", owner.dog.x + 18, owner.dog.y - 16, 20);
 }

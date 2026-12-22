@@ -117,6 +117,8 @@ function enterMorning() {
   game.time = 0;
   game.energy = game.hungry ? CONFIG.energy.startHungry : CONFIG.energy.max;
   placeEveryone(game);
+  if (game.day === 1) clearChat();
+  chatDay(game);
   showMorning(game, enterCollect);
 }
 
@@ -258,6 +260,7 @@ function maybeCoffee() {
   changeDignity(game, c.dignity);
   game.stats.kind++;
   addFloat(game, TEXTS.coffee, game.player);
+  chatNote(TEXTS.coffee);
 }
 
 function earn(amount) {
@@ -302,14 +305,10 @@ function update(dt) {
 }
 
 function draw() {
-  drawZones(ctx);
+  drawScenery(ctx);
   drawBins(ctx, game);
   drawMachine(ctx, game);
-  drawPeople(ctx, game);
-  drawGuards(ctx, game);
-  drawDogWalker(ctx, game);
-  if (game.rival) drawEmoji(ctx, "🧔", game.rival.x, game.rival.y, 32);
-  drawPlayer(ctx, game);
+  drawActors(ctx, game);
   drawProgress(ctx, game);
   if (dayRule(game).rain) drawRain(ctx, game);
   drawFloats(ctx, game);
@@ -317,6 +316,8 @@ function draw() {
   drawHud(ctx, game);
 }
 
+document.getElementById("chat-title").textContent = TEXTS.chat.title;
+clearChat();
 enterTitle();
 let lastTime = performance.now();
 function frame(now) {
