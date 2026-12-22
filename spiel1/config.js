@@ -24,6 +24,7 @@ const CONFIG = {
   },
 
   energy: { max: 100, perSecondWalking: 2, startHungry: 30 },
+  moan: { first: 1.5, every: [16, 24] }, // s, bis und zwischen dem Jammern bei wenig Energie
   painSpeedFactor: 0.72,       // Tempo am Tag nach einer Nacht ohne Medikamente
 
   dignity: {
@@ -43,7 +44,8 @@ const CONFIG = {
   },
 
   machine: {
-    timePerBottle: 0.07,       // Rattern des Zählers
+    timePerBottle: 0.1,        // Rattern des Zählers
+    receiptTime: 1.6,          // s, die der Betrag nach dem Abgeben stehen bleibt
     brokenChance: 0.10,        // pro Abgabe-Versuch
     brokenTime: 5,             // s außer Betrieb
     rejectEvery: 5,            // jede x-te Dose wird nicht erkannt
@@ -135,6 +137,18 @@ const CONFIG = {
     { rival: true, findBonus: 0.2, extraBottles: 1 },
   ],
 
+  // Was wichtig ist, hebt sich ab: Hintergrund blasser, Figur und Benutzbares größer und mit heller Kontur.
+  look: {
+    fade: 0.05,                // Farbe, die der Kulisse genommen wird (0 bis 1)
+    veil: 0.18,                // heller Schleier über der Kulisse (0 bis 1)
+    sign: 0.85,                // Deckkraft der Ortsschilder
+    outline: 3,                // px Kontur
+    player: 1.3,               // Größe im Vergleich zu den anderen Figuren
+    bin: 1.1,
+    binOutline: 1.5,           // px, dünner als sonst; in Reichweite gilt outline
+    machine: 1.35,
+    bottle: 1.35,
+  },
   touch: { deadZone: 10, radius: 46 },              // px am Bildschirm
   smallScreen: { below: 700, textScale: 1.75 },     // Spielfeld schmaler als below: größere Schrift
 

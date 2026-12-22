@@ -43,7 +43,7 @@ const TEXTS = {
     shelter: "Notschlafstelle",
     shelterNote: "Aufnahme bis 18 Uhr. Kostenlos, wenn man rechtzeitig aufhört zu arbeiten.",
     shelterPrice: "zu spät",
-    rent: "Für die Miete zurücklegen",
+    rent: "Das bleibt für die Miete",
     rentNote: "Noch {missing} bis zur Miete.",
     rentNoteDone: "Das reicht für die Miete. Wenn nichts dazwischenkommt.",
     button: "Schlafen",
@@ -51,6 +51,13 @@ const TEXTS = {
     rentPaid: "Du zahlst. Es bleiben {rest}. Die nächste Miete ist in einem Monat fällig.",
     rentMissing: "Es fehlen {missing}. Ratenzahlung ist laut Vertrag nicht vorgesehen.",
     lastButton: "Zur Bilanz",
+  },
+
+  // Was der Sammler bei wenig Energie vor sich hin sagt. hungry/pain: nur nach so einer Nacht.
+  moans: {
+    tired: ["Ich kann nimmer.", "Nur kurz hinsetzen. Wo denn?", "Meine Füße.", "Die Tasche war auch schon leichter.", "Früher bin ich zum Aufzug gegangen.", "Einer geht noch. Ein Kübel, mein ich."],
+    hungry: ["Mein Magen knurrt lauter als der Automat.", "Gestern nichts, heute wenig.", "Riecht es da nach Leberkäs?"],
+    pain: ["Der Rücken. Eh klar.", "Bücken geht. Aufstehen nicht."],
   },
 
   insults: [
@@ -198,7 +205,7 @@ const TEXTS = {
   chat: {
     title: "Was die Leute sagen",
     empty: "Noch hat niemand mit dir geredet.",
-    names: { man: "Passant", woman: "Passantin", police: "Polizist", private: "Sicherheitsdienst", clerk: "Mitarbeiterin", rival: "Der andere Sammler", dog: "Mann mit Hund" },
+    names: { player: "Du", man: "Passant", woman: "Passantin", police: "Polizist", private: "Sicherheitsdienst", clerk: "Mitarbeiterin", rival: "Der andere Sammler", dog: "Mann mit Hund" },
   },
 
   hud: { energy: "Energie", dignity: "Würde", clock: "{weekday} {time}" },

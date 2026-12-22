@@ -21,9 +21,10 @@ function clockTime(game) {
 
 function drawMachine(ctx, game) {
   const m = MAP.machine;
-  drawDepositMachine(ctx, m, game.machine.broken > 0);
+  const broken = game.machine.broken > 0;
+  drawDepositMachine(ctx, m, broken, game.bottles > 0 && !broken && game.machine.wait <= 0);
   const limit = dayRule(game).depositLimit;
-  const y = m.y + 25 + 11 * textScale;
+  const y = m.y + 27 * CONFIG.look.machine + 12 * textScale;
   drawLabel(ctx, game.machine.broken > 0 ? TEXTS.machineBroken : TEXTS.machineSign, m.x, y);
   if (limit) drawLabel(ctx, fill(TEXTS.limitSign, { n: limit }), m.x, y + 24 * textScale);
 }
@@ -56,10 +57,54 @@ function drawLabel(ctx, text, x, y) {
   ctx.fillText(text, left + w / 2, y);
 }
 
+// Abgeben: Flaschen wandern in den Automaten, darüber wachsen Balken und Betrag.
+const receiptHeight = () => 42 * textScale;
+const receiptBottom = () => MAP.machine.y - 28 * CONFIG.look.machine - 10;
+
+function drawReceipt(ctx, game) {
+  const { receipt } = game.machine;
+  if (!receipt) return;
+  const m = MAP.machine;
+  const active = game.action?.type === "deposit";
+  const step = active ? Math.min(1, game.action.time / CONFIG.machine.timePerBottle) : 0;
+  if (active) {
+    // Zwei Flaschen sind immer gleichzeitig unterwegs, in einem kleinen Bogen
+    const slot = { x: m.x, y: m.y + 3 * CONFIG.look.machine };
+    for (const offset of [0, 0.5]) {
+      const way = (step + receipt.done) / 2 + offset;
+      const t = way - Math.floor(way);
+      const { x, y } = game.player;
+      drawBottle(ctx, x + (slot.x - x) * t, y + (slot.y - y) * t - Math.sin(t * Math.PI) * 26);
+    }
+  }
+  const w = 104 * textScale;
+  const h = receiptHeight();
+  const left = clamp(m.x - w / 2, 4, CONFIG.field.width - w - 4);
+  const top = receiptBottom() - h;
+  const pad = 7 * textScale;
+  const bar = 9 * textScale;
+  const complete = receipt.done >= receipt.total;
+  box(ctx, "rgba(30,30,28,.9)", left, top, w, h, 6);
+  ctx.font = textFont(16, 700);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = complete ? "#9be58a" : "#f6f1e4";
+  ctx.fillText(`+${euro(receipt.earned)}`, left + w / 2, top + pad + 8 * textScale);
+  box(ctx, "#5a564c", left + pad, top + h - pad - bar, w - pad * 2, bar, bar / 2);
+  const part = Math.min(1, (receipt.done + step) / receipt.total);
+  if (part > 0) box(ctx, "#5fc24f", left + pad, top + h - pad - bar, Math.max(bar, (w - pad * 2) * part), bar, bar / 2);
+}
+
 // Kurze Meldung, die über einer Stelle aufsteigt.
+function floatStart(game, pos) {
+  if (pos === game.player) return pos.y - playerHeadroom();
+  if (pos === MAP.machine && game.machine.receipt) return receiptBottom() - receiptHeight() - 14 * textScale;
+  return pos.y - 44;
+}
+
 function addFloat(game, text, pos) {
   game.floats = game.floats.filter((f) => f.pos !== pos); // pro Stelle nur die neueste
-  game.floats.push({ text, pos, x: pos.x, y: pos.y - 44, age: 0 });
+  game.floats.push({ text, pos, x: pos.x, y: floatStart(game, pos), age: 0 });
 }
 
 function updateFloats(game, dt) {
@@ -76,9 +121,10 @@ function drawProgress(ctx, game) {
   if (!a || a.type === "deposit") return;
   const { x, y } = game.player;
   ctx.fillStyle = "rgba(30,30,28,.82)";
-  ctx.fillRect(x - 26, y - 50, 52, 9);
+  const top = y - playerHeadroom() - 3;
+  ctx.fillRect(x - 26, top, 52, 9);
   ctx.fillStyle = "#f3c74f";
-  ctx.fillRect(x - 24, y - 48, 48 * Math.min(a.time / a.total, 1), 5);
+  ctx.fillRect(x - 24, top + 2, 48 * Math.min(a.time / a.total, 1), 5);
 }
 
 function drawHud(ctx, game) {
@@ -183,9 +229,10 @@ function eveningIntro(game) {
   return { heading: fill(t.heading, { weekday: TEXTS.weekdays[game.day - 1], time: clockTime(game) }), lines };
 }
 
-function optionRow(label, note, price) {
-  const row = element("button", "option");
-  row.type = "button";
+// tag "div" ergibt eine reine Anzeige statt einer Auswahl
+function optionRow(label, note, price, tag = "button") {
+  const row = element(tag, tag === "button" ? "option" : "option result");
+  if (tag === "button") row.type = "button";
   const what = element("span", "what", label);
   const small = element("small", "", note);
   const cost = element("span", "price", price);
@@ -205,8 +252,8 @@ function showEvening(game, onDone) {
   };
   const shelter = optionRow(t.shelter, t.shelterNote, t.shelterPrice);
   shelter.row.disabled = true;
-  const rent = optionRow(t.rent, "", "");
-  rent.row.disabled = true;           // hier landet automatisch der Rest
+  // Keine Entscheidung, nur das Ergebnis: Was man nicht ausgibt, bleibt für die Miete.
+  const rent = optionRow(t.rent, "", "", "div");
 
   function refresh() {
     let rest = game.money;
@@ -285,8 +332,11 @@ function drawBubble(ctx, who) {
   const lineHeight = 19 * textScale;
   const h = lines.length * lineHeight + 12;
   const x = clamp(who.x - w / 2, 4, CONFIG.field.width - w - 4);
-  const above = who.y - 40 - h > CONFIG.field.hudHeight;
-  const y = above ? who.y - 40 - h : who.y + 32;
+  // Über der eigenen, größeren Figur ist mehr Abstand nötig, mit Tastenhinweis noch etwas mehr.
+  const isPlayer = who.role === "player";
+  const gap = isPlayer ? playerHeadroom() - 4 + (currentKeyHint() ? 24 * textScale : 0) : 40;
+  const above = who.y - gap - h > CONFIG.field.hudHeight;
+  const y = above ? who.y - gap - h : who.y + (isPlayer ? 32 * CONFIG.look.player * figureSize() : 32);
   const edge = above ? y + h : y;
   ctx.fillStyle = "#fffdf6";
   ctx.fillRect(x, y, w, h);

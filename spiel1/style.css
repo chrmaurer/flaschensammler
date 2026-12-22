@@ -63,6 +63,8 @@ body {
 }
 .option[aria-pressed="true"] { border-color: #26241f; background: #dfd7c2; }
 .option:disabled { cursor: not-allowed; color: #6d6759; border-style: dashed; }
+.option.result { margin: 14px 0 0; padding: 10px 2px 0; border: 0; border-top: 2px solid #26241f; font-weight: 600; }
+.option.result small { font-weight: 400; }
 .option .what { flex: 1; }
 .option small { display: block; line-height: 1.35; }
 .option .price { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -84,6 +86,7 @@ body {
 .chat-message > div { padding: 7px 11px 8px; border-radius: 4px 12px 12px 12px; color: #26241f; }
 .chat-message.mean > div { background: #f3cfc6; }
 .chat-message.kind > div { background: #d3e8cb; }
+.chat-message.own > div { background: #f1ecdf; }
 .chat-message.official > div { background: #cfdcf0; }
 .chat-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .chat-head time { font-variant-numeric: tabular-nums; }

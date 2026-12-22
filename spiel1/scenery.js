@@ -16,10 +16,26 @@ function drawScenery(ctx) {
     paintStreet(c, MAP.zones.street);
     paintMarket(c, MAP.zones.market);
     paintBorders(c);
+    softenScenery(c, width, height);
+    c.globalAlpha = CONFIG.look.sign;
     for (const name in MAP.zones) paintSign(c, name);
+    c.globalAlpha = 1;
     sceneryCache = { surface, textScale };
   }
   ctx.drawImage(sceneryCache.surface, 0, 0, width, height);
+}
+
+// Nimmt der Kulisse Farbe und Kontrast, damit Figuren und Mülleimer davor auffallen.
+function softenScenery(c, width, height) {
+  const { fade, veil } = CONFIG.look;
+  c.save();
+  c.globalCompositeOperation = "saturation";
+  c.fillStyle = `rgba(128,128,128,${fade})`;
+  c.fillRect(0, 0, width, height);
+  c.globalCompositeOperation = "source-over";
+  c.fillStyle = `rgba(255,246,220,${veil})`;
+  c.fillRect(0, 0, width, height);
+  c.restore();
 }
 
 function paintStation(c, z) {

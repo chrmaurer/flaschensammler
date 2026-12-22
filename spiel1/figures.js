@@ -85,13 +85,13 @@ function drawHead(ctx, look, side) {
   }
 }
 
-function drawFigure(ctx, look, x, y, { phase = 0, side = 1 } = {}, size = 1) {
+function drawFigure(ctx, look, x, y, { phase = 0, side = 1 } = {}, size = 1, shadow = true) {
   const swing = Math.sin(phase) * 4;
   const wide = look.wide ? 3 : 0;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
-  oval(ctx, "rgba(0,0,0,.22)", 0, 23, 13 + wide, 4.5);
+  if (shadow) oval(ctx, "rgba(0,0,0,.22)", 0, 23, 13 + wide, 4.5);
   ctx.translate(0, -Math.abs(Math.sin(phase)) * 1.5);
   // Beine
   box(ctx, look.legs, -7 + swing * 0.5, 9, 6, 14 - Math.max(0, swing) * 0.6, 2);
@@ -155,9 +155,32 @@ function drawDog(ctx, dog, size) {
   ctx.restore();
 }
 
+const figureSize = () => (textScale > 1 ? 1.3 : 1.05);
+// So weit über der Mitte der eigenen Figur ist Platz für Hinweise.
+const playerHeadroom = () => 38 * figureSize() * CONFIG.look.player + 12;
+
+// Die eigene Figur: größer, mit heller Kontur und gelbem Kreis am Boden, damit man sich sofort findet
+function drawPlayer(ctx, who, look, bottles, size) {
+  const step = gait(who);
+  const feet = who.y + 23 * size;
+  oval(ctx, "rgba(255,210,63,.55)", who.x, feet, 23 * size, 9 * size);
+  ctx.strokeStyle = "#26241f";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.ellipse(who.x, feet, 23 * size, 9 * size, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = "#ffd23f";
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  drawOutlined(ctx, null, who.x, who.y, size, "#ffffff", (c) => {
+    drawFigure(c, look, 0, 0, step, 1, false);
+    drawBag(c, 0, 0, step.side, bottles, 1);
+  });
+}
+
 // Alle Figuren, von hinten nach vorne
 function drawActors(ctx, game) {
-  const size = textScale > 1 ? 1.3 : 1.05;
+  const size = figureSize();
   const figures = [
     ...game.people.map((who) => ({ who, look: who.look })),
     ...game.guards.map((who) => ({ who, look: LOOKS[who.kind], alert: who.chasing })),
@@ -171,12 +194,8 @@ function drawActors(ctx, game) {
   figures.sort((a, b) => a.who.y - b.who.y);
   for (const { who, look, alert, bottles, isDog } of figures) {
     if (who === game.player) {
-      // Heller Ring, damit man sich selbst sofort findet
-      ctx.strokeStyle = "rgba(255,250,225,.95)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(who.x, who.y + 23 * size, 19 * size, 7.5 * size, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      drawPlayer(ctx, who, look, bottles, size * CONFIG.look.player);
+      continue;
     }
     if (isDog) {
       drawDog(ctx, who, size);
@@ -196,28 +215,87 @@ function drawAlert(ctx, x, y) {
 }
 
 // ---------- Gegenstände ----------
-function drawBin(ctx, { x, y, searched }) {
-  ctx.globalAlpha = searched ? 0.4 : 1;   // blass = vor Kurzem durchsucht
-  oval(ctx, "rgba(0,0,0,.22)", x, y + 17, 14, 4);
-  box(ctx, "#4b5157", x - 11, y - 9, 22, 26, 3);
-  box(ctx, "#5f666d", x - 8, y - 6, 3, 20, 1);
-  box(ctx, "#5f666d", x - 1.5, y - 6, 3, 20, 1);
-  box(ctx, "#5f666d", x + 5, y - 6, 3, 20, 1);
-  box(ctx, "#e08a2c", x - 13, y - 15, 26, 8, 3);
-  box(ctx, "#2b2e31", x - 8, y - 13, 16, 3, 1.5);
-  ctx.globalAlpha = 1;
+function paintBin(ctx, x, y) {
+  box(ctx, "#434a51", x - 11, y - 9, 22, 26, 3);
+  for (const dx of [-8, -1.5, 5]) box(ctx, "#606970", x + dx, y - 6, 3, 20, 1);
+  box(ctx, "#ec8b30", x - 13, y - 15, 26, 8, 3);
+  box(ctx, "#1d2023", x - 8, y - 13, 16, 3, 1.5);
 }
 
-function drawBottle(ctx, x, y) {
-  oval(ctx, "rgba(0,0,0,.2)", x, y + 10, 6, 2.5);
+// near: in Reichweite, dann leuchtet die Kontur gelb
+function drawBin(ctx, { x, y, searched }, near) {
+  const size = CONFIG.look.bin;
+  oval(ctx, "rgba(0,0,0,.22)", x, y + 17 * size, 14 * size, 4 * size);
+  if (searched) {
+    // blass und ohne Kontur = vor Kurzem durchsucht
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    paintBin(ctx, 0, 0);
+    ctx.restore();
+  } else {
+    drawOutlined(ctx, "bin", x, y, size, near ? "#ffd23f" : "#fffaf0", (c) => paintBin(c, 0, 0), near ? CONFIG.look.outline : CONFIG.look.binOutline);
+  }
+}
+
+// Zeichnet etwas mit Kontur. Mit key wird das Bild gemerkt, ohne key jedes Mal neu gemalt.
+const outlineCache = new Map();
+const outlineScratch = [0, 1].map(() => document.createElement("canvas"));
+
+function drawOutlined(ctx, key, x, y, size, color, paint, outline = CONFIG.look.outline) {
+  const half = 48 * size;          // halbe Kantenlänge der Fläche, reicht für Figur mit Tasche
+  const cacheKey = `${key} ${size} ${color}`;
+  let image = key && outlineCache.get(cacheKey);
+  if (!image) {
+    const density = window.devicePixelRatio || 1;
+    const pixels = Math.ceil(half * 2 * density);
+    const [shapeOnly, tinted] = outlineScratch;
+    image = key ? document.createElement("canvas") : (drawOutlined.live ??= document.createElement("canvas"));
+    for (const surface of [shapeOnly, tinted, image]) surface.width = surface.height = pixels; // leert die Fläche
+    const c = shapeOnly.getContext("2d");
+    c.scale(density, density);
+    c.translate(half, half);
+    c.scale(size, size);
+    paint(c);
+    const t = tinted.getContext("2d");
+    t.drawImage(shapeOnly, 0, 0);
+    t.globalCompositeOperation = "source-in";
+    t.fillStyle = color;
+    t.fillRect(0, 0, pixels, pixels);
+    const out = image.getContext("2d");
+    const width = outline * density;
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2;
+      out.drawImage(tinted, Math.cos(angle) * width, Math.sin(angle) * width);
+    }
+    out.drawImage(shapeOnly, 0, 0);
+    if (key) outlineCache.set(cacheKey, image);
+  }
+  ctx.drawImage(image, x - half, y - half, half * 2, half * 2);
+}
+
+function drawBottle(ctx, x, y, near) {
+  const size = CONFIG.look.bottle;
+  oval(ctx, "rgba(0,0,0,.2)", x, y + 10 * size, 6 * size, 2.5 * size);
+  drawOutlined(ctx, "bottle", x, y, size, near ? "#ffd23f" : "#ffffff", (c) => paintBottle(c, 0, 0));
+}
+
+function paintBottle(ctx, x, y) {
   box(ctx, "#3f8f4f", x - 4, y - 3, 8, 13, 2.5);
   box(ctx, "#3f8f4f", x - 1.7, y - 10, 3.4, 9, 1);
   box(ctx, "#e9e4d6", x - 4, y + 1, 8, 5);
 }
 
-function drawDepositMachine(ctx, { x, y }, broken) {
-  oval(ctx, "rgba(0,0,0,.25)", x, y + 25, 25, 5);
-  box(ctx, "#1f7a4d", x - 22, y - 28, 44, 53, 4);
+// ready: Du hast Flaschen dabei und er nimmt welche, dann ist die Kontur gelb
+function drawDepositMachine(ctx, { x, y }, broken, ready) {
+  const size = CONFIG.look.machine;
+  oval(ctx, "rgba(0,0,0,.25)", x, y + 25 * size, 25 * size, 5 * size);
+  drawOutlined(ctx, broken ? "broken" : "machine", x, y, size, ready ? "#ffd23f" : "#ffffff", (c) => paintDepositMachine(c, { x: 0, y: 0 }, broken));
+}
+
+function paintDepositMachine(ctx, { x, y }, broken) {
+  box(ctx, "#12834a", x - 22, y - 28, 44, 53, 4);
   box(ctx, "#e9efe9", x - 18, y - 24, 36, 14, 2);
   box(ctx, broken ? "#c22f35" : "#2a5f8f", x - 15, y - 22, 30, 10, 1);
   oval(ctx, "#cfd6d2", x, y + 3, 11);

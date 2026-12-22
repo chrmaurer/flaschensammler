@@ -1,6 +1,6 @@
 // Verlauf aller Bemerkungen mit Uhrzeit, neben dem Spielfeld (nur am Computer sichtbar).
 const chatList = document.getElementById("chat-list");
-const CHAT_TONE = { police: "official", private: "mean", clerk: "mean", dog: "mean", rival: "kind" };
+const CHAT_TONE = { police: "official", private: "mean", clerk: "mean", dog: "mean", rival: "kind", player: "own" };
 
 function addToChat(element) {
   chatList.querySelector(".chat-empty")?.remove();

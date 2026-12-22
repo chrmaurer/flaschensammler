@@ -35,7 +35,7 @@ function createGame() {
 }
 
 function placeEveryone(g) {
-  Object.assign(g.player, MAP.playerStart);
+  Object.assign(g.player, MAP.playerStart, { bubble: null, moanIn: CONFIG.moan.first });
   g.bins = createBins(g);
   g.people = createPeople();
   g.guards = createGuards(g);
@@ -257,17 +257,29 @@ function startDeposit() {
   if (game.machine.broken <= 0 && Math.random() < c.brokenChance) game.machine.broken = c.brokenTime;
   if (game.machine.broken > 0) return addFloat(game, TEXTS.machineBrokenSoon, MAP.machine);
   if (depositLimit) game.machine.wait = c.limitWait;
-  game.action = { type: "deposit", time: 0, left: Math.min(game.bottles, depositLimit ?? Infinity) };
+  const total = Math.min(game.bottles, depositLimit ?? Infinity);
+  game.action = { type: "deposit", time: 0, left: total };
+  game.machine.receipt = { total, done: 0, earned: 0, left: CONFIG.machine.receiptTime };
 }
 
 function depositBottle() {
   game.bottles--;
   game.itemsInserted++;
+  const { receipt } = game.machine;
+  receipt.done++;
   if (game.itemsInserted % CONFIG.machine.rejectEvery === 0) addFloat(game, TEXTS.rejected, MAP.machine);
   else {
     earn(CONFIG.deposit);
     game.stats.earned += CONFIG.deposit;
+    receipt.earned += CONFIG.deposit;
   }
+}
+
+function updateReceipt(dt) {
+  const { receipt } = game.machine;
+  if (!receipt || game.action?.type === "deposit") return;
+  receipt.left -= dt;
+  if (receipt.left <= 0) game.machine.receipt = null;
 }
 
 function maybeCoffee() {
@@ -316,8 +328,10 @@ function update(dt) {
   updateGuards(game, dt);
   updateRival(game, dt);
   updateDogWalker(game, dt);
+  updateMoaning(game, dt);
   game.machine.broken -= dt;
   game.machine.wait -= dt;
+  updateReceipt(dt);
   updateFloats(game, dt);
   if (game.time >= CONFIG.dayLength) enterEvening();
 }
@@ -328,11 +342,12 @@ function draw() {
   drawMachine(ctx, game);
   drawActors(ctx, game);
   drawProgress(ctx, game);
+  drawReceipt(ctx, game);
   if (dayRule(game).rain) drawRain(ctx, game);
   const hint = currentKeyHint();
-  if (hint) drawLabel(ctx, hint, game.player.x, game.player.y - 50);
+  if (hint) drawLabel(ctx, hint, game.player.x, game.player.y - playerHeadroom());
   drawFloats(ctx, game);
-  for (const who of [...game.people, ...game.guards, game.rival, game.dogWalker]) if (who) drawBubble(ctx, who);
+  for (const who of [...game.people, ...game.guards, game.rival, game.dogWalker, game.player]) if (who) drawBubble(ctx, who);
   drawHud(ctx, game);
 }
 

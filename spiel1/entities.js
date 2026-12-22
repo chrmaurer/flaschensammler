@@ -18,7 +18,22 @@ const dayRule = (game) => CONFIG.dayRules[game.day - 1];
 
 // ---------- Spieler ----------
 function createPlayer() {
-  return { ...MAP.playerStart, walked: 0 };
+  return { ...MAP.playerStart, role: "player", walked: 0, bubble: null, moanIn: CONFIG.moan.first, lastMoan: null };
+}
+
+// Bei wenig Energie jammert die Figur ab und zu, aber nie jemandem ins Wort.
+function updateMoaning(game, dt) {
+  const p = game.player;
+  updateBubble(p, dt);
+  if (game.energy >= CONFIG.player.tiredBelow) return;
+  p.moanIn -= dt;
+  const others = [...game.people, ...game.guards, game.rival, game.dogWalker];
+  if (p.moanIn > 0 || isHelpless(game) || others.some((who) => who?.bubble)) return;
+  const { tired, hungry, pain } = TEXTS.moans;
+  const lines = [...tired, ...(game.hungry ? hungry : []), ...(game.pain ? pain : [])];
+  p.lastMoan = pick(lines.filter((line) => line !== p.lastMoan));
+  p.moanIn = rand(...CONFIG.moan.every);
+  say(p, p.lastMoan);
 }
 
 function playerSpeed(game) {
@@ -77,12 +92,13 @@ function updateBins(game, dt) {
 
 function drawBins(ctx, game) {
   for (const bin of game.bins) {
-    if (bin.beside) drawBottle(ctx, bin.x + 24, bin.y + 6);
+    const near = dist(bin, game.player) <= CONFIG.player.reach;
+    if (bin.beside) drawBottle(ctx, bin.x + 32, bin.y + 8, near);
     if (isDesignBin(game, bin)) {
       drawDesignBin(ctx, bin);
       continue;
     }
-    drawBin(ctx, bin);
+    drawBin(ctx, bin, near && !bin.beside);
   }
 }
 
