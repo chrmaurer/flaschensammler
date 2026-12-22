@@ -53,6 +53,8 @@ function startShift() {
   shift = {
     chapter, time: 0, own: 0, errors: 0, pain: 0, kira: 0,
     standing: false,
+    up: 0,             // 0 = sitzt, 1 = steht, dazwischen in Bewegung
+    hair: CONFIG.hair[game.chapter],
     locked: 0,         // s, die der Rücken noch blockiert
     file: null,
     decision: null,
@@ -133,6 +135,8 @@ function update(dt) {
   const { chapter } = shift;
   shift.time += dt;
   if (chapter.pain) updatePain(dt);
+  const rise = dt / CONFIG.pain.riseTime;
+  shift.up = Math.min(1, Math.max(0, shift.up + (shift.standing ? rise : -rise)));
   if (chapter.kira) updateKira(dt);
 
   if (shift.wait > 0) shift.wait -= dt;
@@ -179,7 +183,11 @@ function showTitle() {
 
 function showChapter(before) {
   const t = TEXTS.chapters[game.chapter];
-  showCard({ before, heading: t.heading, lines: t.intro, button: TEXTS.chapterButton, onDone: startShift });
+  // Beim ersten Tag mit Rückenschmerzen zeigen Bilder, was zu tun ist.
+  const firstPain = CONFIG.chapters.findIndex((c) => c.pain) === game.chapter;
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  const extra = firstPain ? [painGuide(), element("p", "", isTouch ? TEXTS.guideTouch : TEXTS.guideKey)] : [];
+  showCard({ before, heading: t.heading, lines: t.intro, extra, button: TEXTS.chapterButton, onDone: startShift });
 }
 
 // ---------- Arbeitssuche ----------
@@ -269,8 +277,9 @@ function showSummary() {
       fill(t.work, { applications: game.applied }),
       fill(t.money, { money: euro(CONFIG.endMoney) }),
       fill(t.bottle, { deposit: euro(CONFIG.deposit) }),
+      t.office,
     ],
-    link: { text: t.next, href: "../spiel1/index.html" },
+    link: { text: t.next, href: "../spiel3/index.html" },
     button: t.again,
     onDone: showTitle,
   });

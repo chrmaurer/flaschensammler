@@ -6,37 +6,42 @@ const CONFIG = {
   workday: { startHour: 8, hours: 8 },
   maxAmount: 2000,             // € Obergrenze aus Regel 2
   approveShare: 0.5,           // Anteil der Fälle, die zu genehmigen sind
-  stampTime: 0.3,             // s, die der Stempel sichtbar ist
-  errorTime: 1.0,              // s, wenn die Entscheidung falsch war
+  stampTime: 0.7,             // s, die der Stempel sichtbar ist
+  errorTime: 2.4,              // s, wenn die Entscheidung falsch war
+
+  hair: ["#6b5744", "#857869", "#a39c92", "#bdb9b2"], // wird mit den Jahren grauer
 
   // Die vier Bürokapitel. rules: so viele Regeln gelten. savings: was danach am Konto dazukommt.
   chapters: [
-    { duration: 12, quota: 4, rules: 1, colleagues: 5, savings: 2000 },
-    { duration: 15, quota: 4, rules: 2, colleagues: 4, savings: 1200, pain: true },
-    { duration: 17, quota: 5, rules: 3, colleagues: 2, savings: 700, pain: true, kira: "learning" },
-    { duration: 7, quota: 0, rules: 3, colleagues: 0, savings: 4500, pain: true, kira: "running" },
+    { duration: 22, quota: 4, rules: 1, colleagues: 5, savings: 2000 },
+    { duration: 28, quota: 4, rules: 2, colleagues: 4, savings: 1200, pain: true },
+    { duration: 34, quota: 5, rules: 3, colleagues: 2, savings: 700, pain: true, kira: "learning" },
+    { duration: 14, quota: 0, rules: 3, colleagues: 0, savings: 4500, pain: true, kira: "running" },
   ],
   startSavings: 3000,
   bonus: 500,                  // € Prämie, wenn das Soll geschafft ist
 
   pain: {
     max: 100,
-    perSecondSitting: 11,
-    perSecondStanding: -55,
+    perSecondSitting: 6.5,
+    perSecondStanding: -32,
     slowFrom: 50,              // ab hier kommt der nächste Fall später
     slowMax: 0.8,              // s Verzögerung bei vollem Schmerz
     lockTime: 2,             // s Zwangspause bei vollem Schmerz
     afterLock: 65,
+    urgentFrom: 60,            // ab hier drängt der Knopf zum Aufstehen
+    relaxed: 5,                // darunter ist der Rücken wieder gut
+    riseTime: 0.35,            // s für die Bewegung beim Aufstehen und Hinsetzen
   },
 
   kira: {
     startAccuracy: 0.6,
     learnPerCase: 0.06,        // pro richtiger Entscheidung, die sie mitliest
     maxAccuracy: 0.97,
-    startRate: 0.2,            // Fälle pro Sekunde
+    startRate: 0.1,            // Fälle pro Sekunde
     ratePerCase: 0.25,
-    runningRate: 193,           // Fälle pro Sekunde, wenn sie allein arbeitet
-    caseEvery: 2.5,              // s, bis im letzten Kapitel ein Fall für dich kommt
+    runningRate: 97,           // Fälle pro Sekunde, wenn sie allein arbeitet
+    caseEvery: 3.5,              // s, bis im letzten Kapitel ein Fall für dich kommt
     ownCaseTime: 0.4,          // s Bearbeitungszeit für deinen Antrag
   },
 

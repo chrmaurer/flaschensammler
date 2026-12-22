@@ -49,8 +49,9 @@ button:disabled { opacity: .45; cursor: default; }
 .bar { width: 130px; height: 16px; background: #5a564c; }
 .bar i { display: block; height: 100%; background: #d9573f; }
 .room { display: flex; justify-content: space-between; align-items: end; padding: 14px 24px 8px; font-size: 38px; line-height: 1.1; border-bottom: 8px solid #7d6a52; }
-.room .me { font-size: 50px; }
 .desk { display: grid; grid-template-columns: 230px 1fr; gap: 20px; padding: 20px 24px; background: #cbb892; }
+.side { display: grid; gap: 14px; align-content: start; }
+.person { display: block; width: 100%; aspect-ratio: 230 / 190; border-radius: 4px; }
 .rules { align-self: start; padding: 14px 16px; background: #fff6b8; }
 .rules h2 { margin: 0 0 6px; font-size: 18px; }
 .rules ol { margin: 0 0 8px; padding-left: 20px; }
@@ -72,6 +73,15 @@ button:disabled { opacity: .45; cursor: default; }
 
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .controls .stand { grid-column: 1 / -1; background: #6b5637; }
+.controls .stand.urgent { background: #b52a17; font-weight: 700; animation: throb .5s ease-in-out infinite alternate; }
+.controls .stand.ready { background: #1f6b34; font-weight: 700; }
+@keyframes throb { to { background: #e0432b; box-shadow: 0 0 0 5px rgba(224, 67, 43, .4); } }
+@media (prefers-reduced-motion: reduce) { .controls .stand.urgent { animation: none; } }
+
+/* Bildanleitung: sitzen, aufstehen, hinsetzen */
+.guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 12px; }
+.guide figure { margin: 0; }
+.guide figcaption { margin-top: 6px; font-size: 15px; line-height: 1.35; }
 
 /* Schnelles Tippen soll am Handy nicht zoomen. */
 button, .button { touch-action: manipulation; }
@@ -85,7 +95,6 @@ button, .button { touch-action: manipulation; }
   .card { padding: 18px 20px; }
   .hud { gap: 2px 16px; padding: 6px 12px; font-size: 15px; }
   .room { padding: 4px 12px 2px; font-size: 20px; border-bottom-width: 4px; }
-  .room .me { font-size: 26px; }
   .desk { padding: 10px; gap: 10px; }
   .rules { padding: 7px 12px; font-size: 15px; line-height: 1.35; }
   .rules h2 { display: none; }
@@ -101,6 +110,9 @@ button, .button { touch-action: manipulation; }
 }
 @media (max-width: 560px) {
   .desk { grid-template-columns: 1fr; align-content: start; }
+  .side { grid-template-columns: 1fr 124px; gap: 10px; align-items: center; }
+  .guide { gap: 6px; }
+  .guide figcaption { font-size: 13px; }
   .hud .kira { order: 1; }
   .hud .pain { order: 2; width: 100%; }
 }
@@ -108,6 +120,16 @@ button, .button { touch-action: manipulation; }
 @media (max-height: 460px) {
   .room { display: none; }
   .desk { grid-template-columns: 170px 1fr; }
+  .side { gap: 8px; }
+  .person { width: 140px; }
+  .card { width: min(647px, 100% - 20px); margin: 8px; padding: 12px 18px; font-size: 15px; line-height: 1.4; }
+  .card h1 { margin-bottom: 4px; font-size: 19px; }
+  .card p { margin-bottom: 4px; }
+  .before { margin-bottom: 8px; padding-bottom: 2px; }
+  .actions { margin-top: 8px; }
+  .guide { margin: 6px 0; }
+  .guide figure { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; }
+  .guide .person { width: 92px; }
   .controls:has(.stand) { grid-template-columns: 1fr 1fr 1fr; }
   .controls .stand { grid-column: auto; }
 }

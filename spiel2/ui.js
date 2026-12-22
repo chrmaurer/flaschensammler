@@ -99,10 +99,8 @@ function showOffice(chapter, { onDecide, onStand }) {
   // Jeder Schreibtisch, der frei wird, bekommt einen Server.
   const room = element("div", "room");
   room.setAttribute("aria-hidden", "true");
-  const me = element("span", "me");
   const people = ["👩‍💼", "👨‍💼", "👩‍💻", "👨‍💻", "👩‍💼"];
   people.forEach((person, i) => room.append(element("span", "", i < chapter.colleagues ? person : "🗄️")));
-  room.append(me);
 
   const rules = element("aside", "rules");
   const list = element("ol");
@@ -110,6 +108,11 @@ function showOffice(chapter, { onDecide, onStand }) {
     list.append(element("li", "", fill(rule, { max: euro(CONFIG.maxAmount) })));
   }
   rules.append(element("h2", "", TEXTS.rulesHeading), list, element("p", "", TEXTS.rulesElse));
+
+  const side = element("div", "side");
+  const me = personCanvas();
+  me.setAttribute("aria-hidden", "true");
+  side.append(rules, me);
 
   const work = element("div", "work");
   const file = element("div", "case");
@@ -125,7 +128,7 @@ function showOffice(chapter, { onDecide, onStand }) {
   work.append(file, controls);
 
   const desk = element("div", "desk");
-  desk.append(rules, work);
+  desk.append(side, work);
   root.append(hud, room, desk);
   screen_.replaceChildren(root);
   window.scrollTo(0, 0);
@@ -139,20 +142,40 @@ function drawHud(shift) {
   office.clock.textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
   office.quota.textContent = fill(chapter.quota ? TEXTS.hud.quota : TEXTS.hud.own, { own: shift.own, quota: chapter.quota });
   office.bar.style.width = `${(shift.pain / CONFIG.pain.max) * 100}%`;
+  office.bar.style.background = shift.pain < 35 ? "#5fae5a" : shift.pain < CONFIG.pain.urgentFrom ? "#e0a92e" : "#e0432b";
+  drawMe(shift);
   office.kira.textContent = fill(TEXTS.hud.kira, { n: number(shift.kira) });
+}
+
+// Figur und Aufsteh-Knopf folgen dem Schmerz in jedem Bild.
+function drawMe(shift) {
+  const { urgentFrom, relaxed, max } = CONFIG.pain;
+  const { pain, standing, up, hair, time } = shift;
+  const locked = shift.locked > 0;
+  const m = TEXTS.moods;
+  const rested = standing && pain <= relaxed;
+  const urgent = !standing && !locked && pain >= urgentFrom;
+  const bubble = locked ? m.locked : rested ? m.relaxed : standing ? m.standing : urgent ? m.pain : pain > 35 ? m.twinge : "";
+  drawPerson(office.me, { pain: pain / max, up, locked, time, hair, bubble });
+
+  const mode = rested ? "ready" : urgent ? "urgent" : standing ? "up" : "";
+  if (office.mode === mode) return;
+  office.mode = mode;
+  const label = { ready: TEXTS.sitReady, urgent: TEXTS.standUrgent, up: TEXTS.sit, "": TEXTS.stand }[mode];
+  office.stand.className = `stand ${mode}`;
+  office.stand.replaceChildren(label, element("span", "key", TEXTS.standKey));
+  if (standing) office.file.replaceChildren(element("p", "", rested ? TEXTS.relaxed : TEXTS.standing));
 }
 
 // Zeichnet Akte und Knöpfe neu. Nur nötig, wenn sich der Zustand der Schicht ändert.
 function drawDesk(shift) {
-  const { file: box, me } = office;
+  const { file: box } = office;
   const { file, decision } = shift;
-  me.textContent = shift.standing ? "🧍‍♂️" : "🧑‍💻";
-  office.stand.replaceChildren(shift.standing ? TEXTS.sit : TEXTS.stand, element("span", "key", TEXTS.standKey));
   office.stand.disabled = shift.locked > 0;
   office.reject.disabled = office.approve.disabled = !canDecide(shift);
 
   const idle = shift.locked > 0 ? TEXTS.locked
-    : shift.standing ? TEXTS.standing
+    : shift.standing ? (shift.pain <= CONFIG.pain.relaxed ? TEXTS.relaxed : TEXTS.standing)
     : file ? null
     : shift.chapter.kira === "running" ? TEXTS.waiting : TEXTS.loading;
   box.classList.toggle("idle", Boolean(idle));

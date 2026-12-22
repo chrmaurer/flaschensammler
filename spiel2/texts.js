@@ -19,7 +19,7 @@ const TEXTS = {
     },
     {
       heading: "2021: Der Rücken",
-      intro: ["Sitzen tut jetzt weh. Steh zwischendurch auf und setz dich wieder hin. Im Stehen kannst du nicht arbeiten."],
+      intro: ["Langes Sitzen tut jetzt weh. Steh rechtzeitig auf!"],
       done: "Soll erfüllt. Beurteilung: „Steht häufig herum.“",
       missed: "Soll verfehlt. Beurteilung: „Steht häufig herum.“",
     },
@@ -61,7 +61,9 @@ const TEXTS = {
   reject: "← Ablehnen",
   approve: "Genehmigen →",
   stand: "Aufstehen",
+  standUrgent: "Steh auf!",
   sit: "Hinsetzen",
+  sitReady: "Hinsetzen und weiterarbeiten",
   standKey: " (Leertaste)",       // wird am Handy ausgeblendet
   stampReject: "Abgelehnt",
   stampApprove: "Genehmigt",
@@ -70,6 +72,17 @@ const TEXTS = {
   suggestReject: "KIRA schlägt vor: ablehnen",
   suggestApprove: "KIRA schlägt vor: genehmigen",
   standing: "Du stehst. Der Rücken dankt, die Statistik nicht.",
+  relaxed: "Der Rücken ist wieder gut. Setz dich hin, dann geht es weiter.",
+  // Was du am Schreibtisch von dir gibst, vom ersten Ziehen bis zum Hexenschuss
+  moods: { twinge: "Es zieht …", pain: "Au!", locked: "Aaah!", standing: "Ahh …", relaxed: "Geht wieder!" },
+  // Bildanleitung vor dem ersten Tag mit Rückenschmerzen
+  guide: [
+    { bubble: "Au!", text: "Beim Sitzen wächst der Schmerz." },
+    { bubble: "Ahh …", text: "Aufstehen: Der Rücken erholt sich, die Arbeit wartet." },
+    { bubble: "Geht wieder!", text: "Hinsetzen: Weiter geht’s." },
+  ],
+  guideKey: "Aufstehen und Hinsetzen: beides mit der Leertaste.",
+  guideTouch: "Aufstehen und Hinsetzen: beides mit dem Knopf unter der Akte.",
   locked: "Der Rücken macht zu. Du kommst gerade nicht hoch.",
   waiting: "Kein Fall für dich. KIRA ist sich sicher.",
   loading: "Nächster Akt …",
@@ -116,7 +129,8 @@ const TEXTS = {
     work: "28 Dienstjahre. Bewerbungen: {applications}. Absagen: {applications}.",
     money: "Nach Miete und Mahnspesen bleiben dir {money}.",
     bottle: "Am Küchentisch steht eine leere Flasche. Du drehst sie um und liest: Pfand {deposit}.",
-    next: "Weiter mit „Knapp daneben“",
+    office: "Für die Miete reicht das nicht. Aber dafür gibt es ja ein Amt.",
+    next: "Weiter mit „Nicht zuständig“",
     again: "Nochmal spielen",
   },
 };
