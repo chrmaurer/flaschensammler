@@ -12,10 +12,10 @@ Fünf Tage lang Flaschen sammeln, am Freitag sind 45 € Miete fällig. Jeden Ab
 
 Dauer: etwa 7 Minuten
 
-| | Computer | Handy |
-|---|---|---|
-| Gehen | WASD oder Pfeiltasten | Finger auflegen und ziehen |
-| Suchen, abgeben | Leertaste | Knopf rechts unten |
+| | Computer |
+|---|---|
+| Gehen | WASD oder Pfeiltasten |
+| Suchen, abgeben | Leertaste |
 
 ### Spiel 2: Unersetzlich
 
@@ -29,6 +29,19 @@ Dauer: etwa 3 Minuten
 |---|---|---|
 | Ablehnen, genehmigen | ← und → (oder A und D) | Knöpfe |
 | Aufstehen, hinsetzen | Leertaste | Knopf |
+
+### Spiel 3: Nicht zuständig
+
+![Amt mit den Schaltern Meldeamt, Bank und Sozialamt](spiel3/screenshot.png)
+
+Der Amtsweg: Drei Schalter schicken dich im Kreis. Mit Hartnäckigkeit und der Hilfe eines Sozialarbeiters bekommst du trotzdem alle Zettel, bevor das Amt zusperrt.
+
+Dauer: etwa 1 bis 2 Minuten
+
+| | Computer |
+|---|---|
+| Gehen | WASD oder Pfeiltasten |
+| Dranbleiben | beim Schalter stehen bleiben |
 
 ## Starten
 
@@ -46,15 +59,18 @@ python3 -m http.server 8000
 index.html, style.css   Übersicht aller Spiele
 spiel1/                 Knapp daneben (Canvas)
 spiel2/                 Unersetzlich (HTML)
+spiel3/                 Nicht zuständig (Canvas)
+beschreibung.css        Beschreibung unter den Spielen
 ```
 
-Jedes Spiel ist eigenständig. In beiden gilt:
+Jedes Spiel ist eigenständig, nur `beschreibung.css` ist gemeinsam. In allen gilt:
 
 - `config.js` enthält die Zahlen fürs Balancing.
 - `texts.js` enthält die Texte.
-- `game.js` steuert den Ablauf, `ui.js` die Anzeige.
+- `game.js` steuert den Ablauf, in Spiel 1 und 2 übernimmt `ui.js` die Anzeige.
+- `BESCHREIBUNG.txt` enthält den Text, der am Computer unter dem Spiel steht.
 
-Spiel 1 hat zusätzlich `map.js` (Positionen), `entities.js` (Verhalten der Figuren), `figures.js` und `scenery.js` (Grafik) sowie `chat.js` (Verlauf der Bemerkungen).
+Spiel 1 hat zusätzlich `map.js` (Positionen), `entities.js` (Verhalten der Figuren), `figures.js` und `scenery.js` (Grafik) sowie `chat.js` (Verlauf der Bemerkungen). Spiel 3 hat eigene Fassungen von `figures.js`, `scenery.js` und `chat.js`.
 
 ## Neues Spiel hinzufügen
 
