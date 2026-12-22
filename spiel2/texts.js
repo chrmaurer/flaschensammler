@@ -91,7 +91,7 @@ const TEXTS = {
 
   jobless: {
     heading: "Ohne Arbeit, Monat {month}",
-    intro: "Du bist 57. Am Konto: {savings}. Alle drei Monate kosten dich {loss} mehr, als hereinkommt.",
+    intro: "Du bist 57. Am Konto: {savings}. In {months} Monaten geht {loss} mehr weg, als hereinkommt.",
     question: "Was versuchst du?",
     button: "Weiter",
     free: "kostenlos",

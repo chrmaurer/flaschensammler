@@ -223,7 +223,7 @@ function showJobless() {
     optionButton({ ...option, disabled: option.price > game.savings }, () => tryOption(option, heading)));
   showCard({
     heading,
-    lines: [fill(t.intro, { savings: euro(game.savings), loss: euro(loss) }), t.question],
+    lines: [fill(t.intro, { savings: euro(game.savings), loss: euro(loss), months: CONFIG.jobless.monthsPerStep }), t.question],
     extra,
   });
 }
