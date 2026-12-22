@@ -6,7 +6,21 @@ canvas.width = CONFIG.field.width * scale;
 canvas.height = CONFIG.field.height * scale;
 ctx.scale(scale, scale);
 
-let game = { player: createPlayer() };
+let game = createGame();
+
+function createGame() {
+  const g = {
+    day: 1,
+    time: 0,
+    money: CONFIG.startMoney,
+    bottles: 0,
+    action: null,   // laufendes Suchen oder Abgeben
+    floats: [],
+    player: createPlayer(),
+  };
+  g.bins = createBins(g);
+  return g;
+}
 
 // ---------- Eingabe ----------
 const DIRECTIONS = {
@@ -20,7 +34,12 @@ const keys = new Set();
 window.addEventListener("keydown", (e) => {
   if (DIRECTIONS[e.code]) {
     e.preventDefault();
+    // Eine neu gedrückte Richtung bricht das Suchen ab, eine noch gehaltene nicht.
+    if (!e.repeat) game.action = null;
     keys.add(e.code);
+  } else if (e.code === "Space") {
+    e.preventDefault();
+    if (!e.repeat) startAction();
   }
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));
@@ -35,14 +54,75 @@ function direction() {
   return { x: Math.sign(dir.x), y: Math.sign(dir.y) };
 }
 
+// ---------- Suchen und Abgeben ----------
+function startAction() {
+  if (game.action) return;
+  const reachable = [...game.bins, MAP.machine]
+    .filter((t) => dist(t, game.player) <= CONFIG.player.reach)
+    .sort((a, b) => dist(a, game.player) - dist(b, game.player));
+  const target = reachable[0];
+  if (!target) return;
+  if (target === MAP.machine) startDeposit();
+  else startSearch(target);
+}
+
+function startSearch(bin) {
+  if (game.bottles >= CONFIG.carryLimit) return addFloat(game, TEXTS.bagFull, game.player);
+  game.action = { type: "search", bin, time: 0, total: CONFIG.search.time };
+}
+
+function finishSearch(bin) {
+  const taken = Math.min(bin.items, CONFIG.carryLimit - game.bottles);
+  game.bottles += taken;
+  addFloat(game, taken ? fill(TEXTS.found, { n: taken }) : TEXTS.empty, bin);
+  if (taken < bin.items) bin.items -= taken; // Rest bleibt liegen, die Tasche ist voll
+  else markSearched(bin);
+}
+
+function startDeposit() {
+  if (!game.bottles) return addFloat(game, TEXTS.noBottles, MAP.machine);
+  game.action = { type: "deposit", time: 0 };
+}
+
+function depositBottle() {
+  game.bottles--;
+  earn(CONFIG.deposit);
+}
+
+function earn(amount) {
+  game.money = Math.round((game.money + amount) * 100) / 100;
+}
+
+function updateAction(dt) {
+  const a = game.action;
+  a.time += dt;
+  if (a.type === "search" && a.time >= a.total) {
+    game.action = null;
+    finishSearch(a.bin);
+  } else if (a.type === "deposit" && a.time >= CONFIG.machine.timePerBottle) {
+    a.time = 0;
+    depositBottle();
+    if (!game.bottles) game.action = null;
+  }
+}
+
 // ---------- Schleife ----------
 function update(dt) {
-  movePlayer(game, direction(), dt);
+  game.time = Math.min(game.time + dt, CONFIG.dayLength);
+  if (game.action) updateAction(dt);
+  else movePlayer(game, direction(), dt);
+  updateBins(game, dt);
+  updateFloats(game, dt);
 }
 
 function draw() {
   drawZones(ctx);
+  drawBins(ctx, game);
+  drawMachine(ctx, game);
   drawPlayer(ctx, game);
+  drawProgress(ctx, game);
+  drawFloats(ctx, game);
+  drawHud(ctx, game);
 }
 
 let lastTime = performance.now();

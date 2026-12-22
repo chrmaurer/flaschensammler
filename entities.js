@@ -38,3 +38,40 @@ function drawPlayer(ctx, game) {
   const p = game.player;
   drawEmoji(ctx, "🧓", p.x, p.y - Math.abs(Math.sin(p.walked / 14)) * 4, 34);
 }
+
+// ---------- Mülleimer ----------
+function createBins(game) {
+  return MAP.bins.map((pos) => {
+    const bin = { ...pos };
+    fillBin(game, bin);
+    return bin;
+  });
+}
+
+function fillBin(game, bin) {
+  const c = CONFIG.bins;
+  bin.items = Math.random() < c.findChance[bin.zone] ? randInt(...c.amount) : 0;
+  bin.searched = false;
+}
+
+function markSearched(bin) {
+  bin.items = 0;
+  bin.searched = true;
+  bin.refillIn = rand(...CONFIG.bins.refill);
+}
+
+function updateBins(game, dt) {
+  for (const bin of game.bins) {
+    if (!bin.searched) continue;
+    bin.refillIn -= dt;
+    if (bin.refillIn <= 0) fillBin(game, bin);
+  }
+}
+
+function drawBins(ctx, game) {
+  for (const bin of game.bins) {
+    ctx.globalAlpha = bin.searched ? 0.4 : 1;   // blass = vor Kurzem durchsucht
+    drawEmoji(ctx, "🗑️", bin.x, bin.y, 30);
+    ctx.globalAlpha = 1;
+  }
+}
