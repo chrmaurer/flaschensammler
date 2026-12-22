@@ -1,0 +1,31 @@
+// Positionen von Zonen, Mülleimern, Automat und Wegpunkten.
+const MAP = {
+  zones: {
+    station: { x: 0,   y: 48,  w: 470, h: 282, color: "#8d9097" },
+    park:    { x: 470, y: 48,  w: 490, h: 282, color: "#7f9f6a" },
+    street:  { x: 0,   y: 330, w: 590, h: 310, color: "#a99c88" },
+    market:  { x: 590, y: 330, w: 370, h: 310, color: "#b9a77a" },
+  },
+  bins: [
+    { x: 70,  y: 130, zone: "station" },
+    { x: 245, y: 105, zone: "station" },
+    { x: 400, y: 215, zone: "station" },
+    { x: 560, y: 120, zone: "park" },
+    { x: 730, y: 235, zone: "park" },
+    { x: 890, y: 120, zone: "park" },
+    { x: 60,  y: 440, zone: "street" },
+    { x: 215, y: 580, zone: "street" },
+    { x: 370, y: 420, zone: "street" },
+    { x: 520, y: 575, zone: "street" },
+  ],
+  machine: { x: 800, y: 470 },
+  playerStart: { x: 480, y: 340 },
+  guardPatrol: [{ x: 130, y: 220 }, { x: 250, y: 180 }, { x: 400, y: 110 }, { x: 290, y: 270 }],
+  guardExit: { x: 235, y: 372 },   // hierhin wird man verwiesen
+  rivalStart: { x: 930, y: 600 },
+};
+
+function inZone(pos, name) {
+  const z = MAP.zones[name];
+  return pos.x >= z.x && pos.x < z.x + z.w && pos.y >= z.y && pos.y < z.y + z.h;
+}

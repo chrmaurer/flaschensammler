@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Der Flaschensammler</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="frame">
+    <canvas id="game" aria-label="Spielfeld"></canvas>
+    <div id="overlay" hidden></div>
+  </main>
+  <!-- Klassische Skripte statt Module: so läuft das Spiel auch direkt per file:// -->
+  <script src="config.js"></script>
+  <script src="texts.js"></script>
+  <script src="map.js"></script>
+  <script src="entities.js"></script>
+  <script src="ui.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

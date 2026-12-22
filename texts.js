@@ -1,0 +1,106 @@
+// Alle Texte des Spiels. {name} wird beim Anzeigen ersetzt.
+// Der Humor geht nie auf Kosten des Sammlers, sondern auf Kosten des Systems.
+const TEXTS = {
+  weekdays: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"],
+  zones: { station: "Bahnhof", park: "Park", street: "Wohnstraße", market: "Supermarkt" },
+
+  title: {
+    heading: "Der Flaschensammler",
+    lines: [
+      "Fünf Tage. Am Freitag ist die Miete fällig: {rent}.",
+      "Bewegen: WASD oder Pfeiltasten. Mülleimer durchsuchen und Flaschen abgeben: Leertaste.",
+    ],
+    button: "Montag beginnen",
+  },
+
+  morning: {
+    heading: "{weekday}, Tag {day} von {days}",
+    events: [
+      "Ein normaler Tag. Der Rücken meldet sich, sonst niemand.",
+      "Es regnet. Der Bahnhof hat ein Dach. Es ist für Reisende.",
+      "Am Supermarkt hängt ein neues Schild: „Max. 10 Flaschen pro Abgabe. Aus Rücksicht auf unsere Kunden.“",
+      "Die Stadt hat im Park Design-Mülleimer aufgestellt. Sie haben einen Preis gewonnen. Hineingreifen kann man nicht mehr.",
+      "Heute ist Fußball. Es gibt mehr Flaschen. Das weiß nicht nur du.",
+    ],
+    money: "Du hast {money}. Freitag ist die Miete fällig: {rent}.",
+    lastDay: "Du hast {money}. Heute Abend ist die Miete fällig: {rent}.",
+    hungry: "Du hast gestern nichts gegessen. Du startest mit weniger Energie.",
+    pain: "Ohne Medikamente ist der Rücken heute steif. Du gehst langsamer.",
+    button: "Losgehen",
+  },
+
+  evening: {
+    heading: "{weekday}, {time} Uhr",
+    money: "In der Tasche: {money}.",
+    bottles: "Dazu {bottles} Flaschen. Der Automat hat schon zu.",
+    food: "Essen",
+    foodNote: "Sonst startest du morgen mit weniger Energie.",
+    meds: "Medikamente gegen Rückenschmerzen",
+    medsNote: "Sonst gehst du morgen langsamer.",
+    shelter: "Notschlafstelle",
+    shelterNote: "Aufnahme bis 18 Uhr. Kostenlos, wenn man rechtzeitig aufhört zu arbeiten.",
+    shelterPrice: "zu spät",
+    rent: "Für die Miete zurücklegen",
+    rentNote: "Noch {missing} bis zur Miete.",
+    rentNoteDone: "Das reicht für die Miete. Wenn nichts dazwischenkommt.",
+    button: "Schlafen",
+    rentDue: "Die Miete ist fällig: {rent}.",
+    rentPaid: "Du zahlst. Es bleiben {rest}. Die nächste Miete ist in einem Monat fällig.",
+    rentMissing: "Es fehlen {missing}. Ratenzahlung ist laut Vertrag nicht vorgesehen.",
+    lastButton: "Zur Bilanz",
+  },
+
+  insults: [
+    "Such dir halt eine Arbeit!",
+    "Muss das hier sein?",
+    "Also ich würde mich schämen.",
+    "Finger weg, das ist Privatmüll!",
+    "In Österreich muss keiner arm sein.",
+    "Schau nicht hin, Schatz.",
+    "Das zahlen alles wir.",
+    "Machen Sie danach wieder zu?",
+    "Und davon kaufst du dir Schnaps, oder?",
+    "Früher war das eine gute Gegend.",
+    "Sie verschrecken die Kunden.",
+    "Ich habe auch nichts geschenkt bekommen. Nur geerbt.",
+  ],
+  friendly: [
+    "Grüß Gott! Kalt heute, gell?",
+    "Warten S', ich hab da noch eine Flasche.",
+    "Passen Sie auf sich auf.",
+    "Schönen Tag noch!",
+  ],
+  guard: [
+    "Das ist Privatgrund mit öffentlichem Auftrag. Bitte gehen Sie.",
+    "Aufenthalt nur mit gültigem Fahrschein.",
+    "Hausordnung, Punkt 7. Ich hab sie auch nicht geschrieben.",
+  ],
+
+  found: "+{n}",
+  empty: "Leer",
+  bagFull: "Tasche voll",
+  beside: "Steht daneben. Danke. +1",
+  designBin: "Kein Hineingreifen möglich",
+  noBottles: "Keine Flaschen",
+  machineBroken: "Außer Betrieb",
+  machineBrokenSoon: "Außer Betrieb. Das Personal ist informiert.",
+  rejected: "Artikel nicht erkannt",
+  depositLimit: "Max. {n} pro Abgabe. Bitte warten.",
+  coffee: "Die Kassiererin bringt dir einen Kaffee.",
+  machineSign: "Leergut",
+  limitSign: "Max. {n} Flaschen",
+
+  hud: { energy: "Energie", dignity: "Würde", clock: "{weekday} {time}" },
+
+  summary: {
+    heading: "Bilanz",
+    work: "{days} Tage. {km} km gelaufen. {bins} Mülleimer durchsucht. {earned} verdient.",
+    hourly: "Das sind {hourly} pro Stunde.",
+    insults: "Wie oft dich jemand beleidigt hat: {insults}",
+    kind: "Wie oft dich jemand angesprochen hat, ohne dich zu beleidigen: {kind}",
+    rent: "Die Miete war {rent}.",
+    rentPaid: "Du hast sie bezahlt.",
+    rentMissing: "Dir haben {missing} gefehlt.",
+    button: "Nochmal spielen",
+  },
+};
