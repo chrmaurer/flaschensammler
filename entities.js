@@ -13,6 +13,9 @@ function drawEmoji(ctx, emoji, x, y, size) {
   ctx.fillText(emoji, x, y);
 }
 
+// Regel des heutigen Tages aus config.js
+const dayRule = (game) => CONFIG.dayRules[game.day - 1];
+
 // ---------- Spieler ----------
 function createPlayer() {
   return { ...MAP.playerStart, walked: 0 };
@@ -22,7 +25,7 @@ function playerSpeed(game) {
   const c = CONFIG.player;
   let speed = game.energy < c.tiredBelow ? c.tiredSpeed : c.speed;
   if (game.pain) speed *= CONFIG.painSpeedFactor;
-  return speed;
+  return speed * (dayRule(game).speedFactor ?? 1);
 }
 
 function movePlayer(game, dir, dt) {
@@ -54,9 +57,14 @@ function createBins(game) {
 
 function fillBin(game, bin) {
   const c = CONFIG.bins;
-  bin.items = Math.random() < c.findChance[bin.zone] ? randInt(...c.amount) : 0;
+  const { findBonus = 0, extraBottles = 0 } = dayRule(game);
+  const found = Math.random() < c.findChance[bin.zone] + findBonus;
+  bin.items = found ? randInt(...c.amount) + extraBottles : 0;
+  bin.beside = bin.beside || Math.random() < c.besideChance;
   bin.searched = false;
 }
+
+const isDesignBin = (game, bin) => Boolean(dayRule(game).designBins) && bin.zone === "park";
 
 function markSearched(bin) {
   bin.items = 0;
@@ -74,10 +82,25 @@ function updateBins(game, dt) {
 
 function drawBins(ctx, game) {
   for (const bin of game.bins) {
+    if (bin.beside) drawEmoji(ctx, "🍾", bin.x + 24, bin.y + 8, 18);
+    if (isDesignBin(game, bin)) {
+      drawDesignBin(ctx, bin);
+      continue;
+    }
     ctx.globalAlpha = bin.searched ? 0.4 : 1;   // blass = vor Kurzem durchsucht
     drawEmoji(ctx, "🗑️", bin.x, bin.y, 30);
     ctx.globalAlpha = 1;
   }
+}
+
+// Teuer, preisgekrönt, mit einem Schlitz, durch den keine Hand passt.
+function drawDesignBin(ctx, { x, y }) {
+  ctx.fillStyle = "#2f3336";
+  ctx.beginPath();
+  ctx.ellipse(x, y, 12, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#d9dcdd";
+  ctx.fillRect(x - 5, y - 10, 10, 2);
 }
 
 // ---------- Würde ----------
@@ -147,8 +170,9 @@ function updatePeople(game, dt) {
 
 function talk(game, person) {
   const c = CONFIG.people;
-  person.quiet = c.personalCooldown;
-  game.talkCooldown = c.globalCooldown;
+  const { talkFactor = 1 } = dayRule(game);
+  person.quiet = c.personalCooldown / talkFactor;
+  game.talkCooldown = c.globalCooldown / talkFactor;
   if (Math.random() < c.friendlyChance) {
     say(person, pick(TEXTS.friendly));
     changeDignity(game, c.friendlyDignity);
@@ -200,4 +224,20 @@ function drawGuard(ctx, game) {
   const guard = game.guard;
   drawEmoji(ctx, "👮", guard.x, guard.y, 32);
   if (guard.chasing) drawEmoji(ctx, "❗", guard.x, guard.y - 28, 18);
+}
+
+// ---------- Zweiter Sammler (Fußballtag) ----------
+function updateRival(game, dt) {
+  const rival = game.rival;
+  if (!rival) return;
+  if (!rival.bin || rival.bin.searched) {
+    rival.searching = 0;
+    rival.bin = game.bins
+      .filter((bin) => !bin.searched && !isDesignBin(game, bin))
+      .sort((a, b) => dist(a, rival) - dist(b, rival))[0];
+    if (!rival.bin) return;
+  }
+  if (!moveTowards(rival, rival.bin, CONFIG.rival.speed, dt)) return;
+  rival.searching += dt;
+  if (rival.searching >= CONFIG.rival.searchTime) markSearched(rival.bin);
 }

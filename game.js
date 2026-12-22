@@ -21,6 +21,7 @@ function createGame() {
     dignity: CONFIG.dignity.max,
     talkCooldown: 0,
     lastInsult: null,
+    itemsInserted: 0,
     stats: { insults: 0, kind: 0 },
     hungry: false,  // gestern nichts gegessen
     pain: false,    // gestern keine Medikamente
@@ -35,6 +36,9 @@ function placeEveryone(g) {
   g.bins = createBins(g);
   g.people = createPeople();
   g.guard = createGuard();
+  g.rival = dayRule(g).rival ? { ...MAP.rivalStart, bin: null, searching: 0 } : null;
+  g.machine = { broken: 0, wait: 0 };
+  g.coffeeToday = false;
 }
 
 // ---------- Zustände ----------
@@ -124,12 +128,22 @@ function startAction() {
   const target = reachable[0];
   if (!target) return;
   if (target === MAP.machine) startDeposit();
+  else if (target.beside) pickUpBeside(target);
+  else if (isDesignBin(game, target)) addFloat(game, TEXTS.designBin, target);
   else startSearch(target);
 }
 
 function startSearch(bin) {
   if (game.bottles >= CONFIG.carryLimit) return addFloat(game, TEXTS.bagFull, game.player);
   game.action = { type: "search", bin, time: 0, total: searchTime(game) };
+}
+
+// Jemand hat die Flasche hingestellt, damit niemand in den Müll greifen muss.
+function pickUpBeside(bin) {
+  if (game.bottles >= CONFIG.carryLimit) return addFloat(game, TEXTS.bagFull, game.player);
+  bin.beside = false;
+  game.bottles++;
+  addFloat(game, TEXTS.beside, bin);
 }
 
 function finishSearch(bin) {
@@ -141,13 +155,31 @@ function finishSearch(bin) {
 }
 
 function startDeposit() {
+  const c = CONFIG.machine;
+  const { depositLimit } = dayRule(game);
   if (!game.bottles) return addFloat(game, TEXTS.noBottles, MAP.machine);
-  game.action = { type: "deposit", time: 0 };
+  if (game.machine.wait > 0) return addFloat(game, fill(TEXTS.depositLimit, { n: depositLimit }), MAP.machine);
+  if (game.machine.broken <= 0 && Math.random() < c.brokenChance) game.machine.broken = c.brokenTime;
+  if (game.machine.broken > 0) return addFloat(game, TEXTS.machineBrokenSoon, MAP.machine);
+  if (depositLimit) game.machine.wait = c.limitWait;
+  game.action = { type: "deposit", time: 0, left: Math.min(game.bottles, depositLimit ?? Infinity) };
 }
 
 function depositBottle() {
   game.bottles--;
-  earn(CONFIG.deposit);
+  game.itemsInserted++;
+  if (game.itemsInserted % CONFIG.machine.rejectEvery === 0) addFloat(game, TEXTS.rejected, MAP.machine);
+  else earn(CONFIG.deposit);
+}
+
+function maybeCoffee() {
+  const c = CONFIG.coffee;
+  if (game.coffeeToday || Math.random() >= c.chance) return;
+  game.coffeeToday = true;
+  game.energy = Math.min(CONFIG.energy.max, game.energy + c.energy);
+  changeDignity(game, c.dignity);
+  game.stats.kind++;
+  addFloat(game, TEXTS.coffee, game.player);
 }
 
 function earn(amount) {
@@ -165,7 +197,10 @@ function updateAction(dt) {
   } else if (a.type === "deposit" && a.time >= CONFIG.machine.timePerBottle) {
     a.time = 0;
     depositBottle();
-    if (!game.bottles) game.action = null;
+    if (--a.left <= 0) {
+      game.action = null;
+      maybeCoffee();
+    }
   }
 }
 
@@ -178,6 +213,9 @@ function update(dt) {
   updateBins(game, dt);
   updatePeople(game, dt);
   updateGuard(game, dt);
+  updateRival(game, dt);
+  game.machine.broken -= dt;
+  game.machine.wait -= dt;
   updateFloats(game, dt);
   if (game.time >= CONFIG.dayLength) enterEvening();
 }
@@ -188,8 +226,10 @@ function draw() {
   drawMachine(ctx, game);
   drawPeople(ctx, game);
   drawGuard(ctx, game);
+  if (game.rival) drawEmoji(ctx, "🧔", game.rival.x, game.rival.y, 32);
   drawPlayer(ctx, game);
   drawProgress(ctx, game);
+  if (dayRule(game).rain) drawRain(ctx, game);
   for (const who of [...game.people, game.guard]) drawBubble(ctx, who);
   drawFloats(ctx, game);
   drawHud(ctx, game);

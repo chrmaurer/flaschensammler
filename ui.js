@@ -23,7 +23,24 @@ function clockTime(game) {
 function drawMachine(ctx, game) {
   const m = MAP.machine;
   drawEmoji(ctx, "🏧", m.x, m.y, 44);
-  drawLabel(ctx, TEXTS.machineSign, m.x, m.y + 36);
+  const limit = dayRule(game).depositLimit;
+  drawLabel(ctx, game.machine.broken > 0 ? TEXTS.machineBroken : TEXTS.machineSign, m.x, m.y + 36);
+  if (limit) drawLabel(ctx, fill(TEXTS.limitSign, { n: limit }), m.x, m.y + 60);
+}
+
+function drawRain(ctx, game) {
+  const { width, height, hudHeight } = CONFIG.field;
+  ctx.fillStyle = "rgba(40,55,80,.22)";
+  ctx.fillRect(0, hudHeight, width, height - hudHeight);
+  ctx.strokeStyle = "rgba(215,228,245,.45)";
+  ctx.beginPath();
+  for (let i = 0; i < 90; i++) {
+    const x = (i * 0.618034 % 1) * width;
+    const y = hudHeight + ((i * i * 37.7 + game.time * 520) % (height - hudHeight));
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 3, y + 13);
+  }
+  ctx.stroke();
 }
 
 function drawLabel(ctx, text, x, y) {
@@ -73,10 +90,10 @@ function drawHud(ctx, game) {
   ctx.textBaseline = "middle";
   const weekday = TEXTS.weekdays[game.day - 1];
   ctx.fillText(fill(TEXTS.hud.clock, { weekday, time: clockTime(game) }), 16, mid);
-  ctx.fillText(`${euro(game.money)} / ${euro(CONFIG.rent)}`, 200, mid);
-  ctx.fillText(`${game.bottles}/${CONFIG.carryLimit}`, 422, mid);
-  drawEmoji(ctx, "💶", 182, mid, 18);
-  drawEmoji(ctx, "🍾", 408, mid, 18);
+  ctx.fillText(`${euro(game.money)} / ${euro(CONFIG.rent)}`, 236, mid);
+  ctx.fillText(`${game.bottles}/${CONFIG.carryLimit}`, 450, mid);
+  drawEmoji(ctx, "💶", 218, mid, 18);
+  drawEmoji(ctx, "🍾", 436, mid, 18);
   drawBar(ctx, "⚡", TEXTS.hud.energy, game.energy, CONFIG.energy.max, 540, "#a86f0c");
   drawBar(ctx, "❤️", TEXTS.hud.dignity, game.dignity, CONFIG.dignity.max, 760, "#b23a3a");
 }
