@@ -1,7 +1,7 @@
 // Alle Texte des Spiels. {name} wird beim Anzeigen ersetzt.
 const TEXTS = {
   title: {
-    heading: "Pfandfrei",
+    heading: "Unersetzlich",
     lines: [
       "Bevor du Flaschen gesammelt hast, hattest du einen Schreibtisch bei einer Versicherung.",
       "Prüf die Anträge nach den Regeln: ← ablehnen, → genehmigen.",
