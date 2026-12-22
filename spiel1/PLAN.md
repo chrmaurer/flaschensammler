@@ -1,6 +1,6 @@
 # Der Flaschensammler – Implementierungsplan (Version 1)
 
-> **Hinweis:** Das ist der ursprüngliche Entwurf für Spiel 1 „Knapp daneben“. Das Spiel wurde seither weiterentwickelt, deshalb weichen Dauer, Werte, Figuren und Grafik ab. Die aktuellen Zahlen stehen in [config.js](config.js), die Texte in [texts.js](texts.js).
+> **Hinweis:** Das ist der ursprüngliche Entwurf für Spiel 1 „Geht sich aus“. Das Spiel wurde seither weiterentwickelt, deshalb weichen Dauer, Werte, Figuren und Grafik ab. Die aktuellen Zahlen stehen in [config.js](config.js), die Texte in [texts.js](texts.js).
 
 ## Ziel und Umfang
 

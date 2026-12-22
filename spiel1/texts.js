@@ -5,7 +5,7 @@ const TEXTS = {
   zones: { station: "Bahnhof", park: "Park", street: "Wohnstraße", market: "Supermarkt" },
 
   title: {
-    heading: "Knapp daneben",
+    heading: "Geht sich aus",
     lines: [
       "Fünf Tage. Am Freitag ist die Miete fällig: {rent}.",
       "Gehen: WASD oder Pfeiltasten.",

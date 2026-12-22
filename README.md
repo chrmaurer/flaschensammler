@@ -4,7 +4,7 @@ Kleine sozialkritische Browserspiele über Pfand, Miete und Würde. Die Kritik s
 
 ## Die Spiele
 
-### Spiel 1: Knapp daneben
+### Spiel 1: Geht sich aus
 
 ![Spielfeld mit Bahnhof, Park, Wohnstraße und Supermarkt](spiel1/screenshot.png)
 
@@ -23,7 +23,7 @@ Dauer: etwa 7 Minuten
 
 Die Vorgeschichte: ein guter Job bei einer Versicherung, ein kaputter Rücken und eine KI, die alles von dir lernt.
 
-Dauer: etwa 3 Minuten
+Dauer: etwa 4 Minuten
 
 | | Computer | Handy |
 |---|---|---|
@@ -70,7 +70,7 @@ python3 -m http.server 8000
 
 ```
 index.html, style.css   Übersicht aller Spiele
-spiel1/                 Knapp daneben (Canvas)
+spiel1/                 Geht sich aus (Canvas)
 spiel2/                 Unersetzlich (HTML)
 spiel3/                 Nicht zuständig (Canvas)
 spiel4/                 Nach dem Stadtfest (Canvas)
