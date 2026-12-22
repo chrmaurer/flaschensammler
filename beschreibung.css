@@ -1,0 +1,22 @@
+/* Beschreibung unter dem Spiel, für alle drei Spiele gleich. Nur am Computer. */
+.about {
+  width: 0;               /* darf das Spielfeld nicht breiter machen … */
+  min-width: 100%;        /* … füllt aber dessen Breite */
+  padding: 14px 12px 40px;
+  color: #e8e4da;
+  font: 17px/1.6 system-ui, "Segoe UI", sans-serif;
+}
+.about > *, .about details > p { max-width: 70ch; }
+.about h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; }
+.about p { margin: 0 0 12px; }
+.about details { display: flex; flex-direction: column; }
+.about summary { width: max-content; margin-bottom: 12px; color: #f3c74f; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.about summary::-webkit-details-marker { display: none; }
+.about summary:focus-visible { outline: 3px solid #f3c74f; outline-offset: 3px; }
+.about summary .less, .about details[open] summary .more { display: none; }
+.about details[open] summary .less { display: inline; }
+
+/* Am Handy braucht das Spiel den ganzen Bildschirm. */
+@media (pointer: coarse) {
+  .about { display: none; }
+}
