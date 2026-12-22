@@ -1,5 +1,7 @@
 # Der Flaschensammler – Implementierungsplan (Version 1)
 
+> **Hinweis:** Das ist der ursprüngliche Entwurf für Spiel 1 „Knapp daneben“. Das Spiel wurde seither weiterentwickelt, deshalb weichen Dauer, Werte, Figuren und Grafik ab. Die aktuellen Zahlen stehen in [config.js](config.js), die Texte in [texts.js](texts.js).
+
 ## Ziel und Umfang
 
 Ein 2D-Browserspiel über 5 Spieltage, ein Durchlauf dauert etwa 15 Minuten. Man sammelt Flaschen, gibt sie am Automaten ab und trifft abends Entscheidungen. Am Ende steht eine nüchterne Bilanz. Die Sozialkritik steckt in Regeln, Ereignissen und Zahlen – nicht in Moralpredigten.
