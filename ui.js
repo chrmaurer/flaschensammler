@@ -77,4 +77,153 @@ function drawHud(ctx, game) {
   ctx.fillText(`${game.bottles}/${CONFIG.carryLimit}`, 422, mid);
   drawEmoji(ctx, "💶", 182, mid, 18);
   drawEmoji(ctx, "🍾", 408, mid, 18);
+  drawBar(ctx, "⚡", TEXTS.hud.energy, game.energy, CONFIG.energy.max, 540, "#c98a1b");
+}
+
+function drawBar(ctx, emoji, label, value, max, x, color) {
+  const mid = CONFIG.field.hudHeight / 2;
+  drawEmoji(ctx, emoji, x, mid, 18);
+  ctx.fillStyle = "#4a473f";
+  ctx.fillRect(x + 16, mid - 9, 150, 18);
+  ctx.fillStyle = color;
+  ctx.fillRect(x + 16, mid - 9, 150 * (value / max), 18);
+  ctx.fillStyle = "#fff";
+  ctx.font = "600 12px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(label, x + 22, mid + 1);
+}
+
+// ---------- Textkarten ----------
+const overlay = document.getElementById("overlay");
+
+function element(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+// Zeigt eine Karte. extra: zusätzliche Elemente zwischen Text und Knopf.
+function showCard({ heading, lines, extra = [], button, onDone }) {
+  const card = element("section", "card");
+  card.append(element("h1", "", heading));
+  for (const line of lines) card.append(element("p", "", line));
+  card.append(...extra);
+  const primary = element("button", "primary", button);
+  const shownAt = performance.now();
+  primary.addEventListener("click", () => {
+    if (performance.now() - shownAt < CONFIG.cardGuardTime * 1000) return;
+    overlay.hidden = true;
+    onDone();
+  });
+  card.append(primary);
+  overlay.replaceChildren(card);
+  overlay.hidden = false;
+  overlay.scrollTop = 0;
+  primary.focus();
+}
+
+// Wer beim Tagesende noch Leertaste gedrückt hält, soll die Karte nicht wegklicken.
+overlay.addEventListener("keydown", (e) => {
+  if (e.repeat && (e.code === "Space" || e.code === "Enter")) e.preventDefault();
+});
+
+function showTitle(onDone) {
+  const t = TEXTS.title;
+  const lines = t.lines.map((line) => fill(line, { rent: euro(CONFIG.rent) }));
+  showCard({ heading: t.heading, lines, button: t.button, onDone });
+}
+
+function showMorning(game, onDone) {
+  const t = TEXTS.morning;
+  const values = {
+    weekday: TEXTS.weekdays[game.day - 1],
+    day: game.day,
+    days: CONFIG.days,
+    money: euro(game.money),
+    rent: euro(CONFIG.rent),
+  };
+  const lines = [t.events[game.day - 1]];
+  if (game.hungry) lines.push(t.hungry);
+  if (game.pain) lines.push(t.pain);
+  lines.push(fill(game.day === CONFIG.days ? t.lastDay : t.money, values));
+  showCard({ heading: fill(t.heading, values), lines, button: t.button, onDone });
+}
+
+function eveningIntro(game) {
+  const t = TEXTS.evening;
+  const lines = [fill(t.money, { money: euro(game.money) })];
+  if (game.bottles) lines.push(fill(t.bottles, { bottles: game.bottles }));
+  return { heading: fill(t.heading, { weekday: TEXTS.weekdays[game.day - 1], time: clockTime(game) }), lines };
+}
+
+function optionRow(label, note, price) {
+  const row = element("button", "option");
+  row.type = "button";
+  const what = element("span", "what", label);
+  const small = element("small", "", note);
+  const cost = element("span", "price", price);
+  what.append(small);
+  row.append(what, cost);
+  return { row, small, cost };
+}
+
+// Abendentscheidung. onDone bekommt { food, meds }.
+function showEvening(game, onDone) {
+  const t = TEXTS.evening;
+  const choice = { food: false, meds: false };
+  const price = { food: CONFIG.foodPrice, meds: CONFIG.medsPrice };
+  const options = {
+    food: optionRow(t.food, t.foodNote, euro(price.food)),
+    meds: optionRow(t.meds, t.medsNote, euro(price.meds)),
+  };
+  const shelter = optionRow(t.shelter, t.shelterNote, t.shelterPrice);
+  shelter.row.disabled = true;
+  const rent = optionRow(t.rent, "", "");
+  rent.row.disabled = true;           // hier landet automatisch der Rest
+
+  function refresh() {
+    let rest = game.money;
+    for (const key in choice) if (choice[key]) rest -= price[key];
+    for (const key in choice) {
+      options[key].row.setAttribute("aria-pressed", choice[key]);
+      options[key].row.disabled = !choice[key] && rest < price[key];
+    }
+    const missing = CONFIG.rent - rest;
+    rent.cost.textContent = euro(rest);
+    rent.small.textContent = missing > 0 ? fill(t.rentNote, { missing: euro(missing) }) : t.rentNoteDone;
+  }
+  for (const key in choice) {
+    options[key].row.addEventListener("click", () => {
+      choice[key] = !choice[key];
+      refresh();
+    });
+  }
+  refresh();
+  showCard({
+    ...eveningIntro(game),
+    extra: [options.food.row, options.meds.row, shelter.row, rent.row],
+    button: t.button,
+    onDone: () => onDone(choice),
+  });
+}
+
+// Letzter Abend: Es gibt nichts mehr zu entscheiden, nur zu zahlen.
+function showRentDue(game, onDone) {
+  const t = TEXTS.evening;
+  const { heading, lines } = eveningIntro(game);
+  const rest = game.money - CONFIG.rent;
+  lines.push(fill(t.rentDue, { rent: euro(CONFIG.rent) }));
+  lines.push(rest >= 0 ? fill(t.rentPaid, { rest: euro(rest) }) : fill(t.rentMissing, { missing: euro(-rest) }));
+  showCard({ heading, lines, button: t.lastButton, onDone });
+}
+
+function showSummary(game, onDone) {
+  const t = TEXTS.summary;
+  const missing = CONFIG.rent - game.money;
+  const lines = [
+    fill(t.rent, { rent: euro(CONFIG.rent) }) + " " +
+      (missing > 0 ? fill(t.rentMissing, { missing: euro(missing) }) : t.rentPaid),
+  ];
+  showCard({ heading: t.heading, lines, button: t.button, onDone });
 }

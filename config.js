@@ -85,6 +85,7 @@ const CONFIG = {
   ],
 
   bubbleTime: 2.8,             // s, die eine Sprechblase stehen bleibt
+  cardGuardTime: 0.5,          // s, in denen eine neue Karte noch keine Eingabe annimmt
   floatTime: 1.6,              // s, die eine Meldung stehen bleibt
   pixelsPerKm: 1800,           // Umrechnung der Laufstrecke für die Bilanz
 };

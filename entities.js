@@ -19,7 +19,10 @@ function createPlayer() {
 }
 
 function playerSpeed(game) {
-  return CONFIG.player.speed;
+  const c = CONFIG.player;
+  let speed = game.energy < c.tiredBelow ? c.tiredSpeed : c.speed;
+  if (game.pain) speed *= CONFIG.painSpeedFactor;
+  return speed;
 }
 
 function movePlayer(game, dir, dt) {
@@ -32,6 +35,7 @@ function movePlayer(game, dir, dt) {
   p.x = clamp(p.x + (dir.x / len) * step, r, CONFIG.field.width - r);
   p.y = clamp(p.y + (dir.y / len) * step, CONFIG.field.hudHeight + r, CONFIG.field.height - r);
   p.walked += dist(before, p);
+  game.energy = Math.max(0, game.energy - CONFIG.energy.perSecondWalking * dt);
 }
 
 function drawPlayer(ctx, game) {

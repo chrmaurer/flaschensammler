@@ -6,6 +6,7 @@ canvas.width = CONFIG.field.width * scale;
 canvas.height = CONFIG.field.height * scale;
 ctx.scale(scale, scale);
 
+let state = "title"; // "title" | "morning" | "collect" | "evening" | "summary"
 let game = createGame();
 
 function createGame() {
@@ -16,10 +17,58 @@ function createGame() {
     bottles: 0,
     action: null,   // laufendes Suchen oder Abgeben
     floats: [],
+    energy: CONFIG.energy.max,
+    hungry: false,  // gestern nichts gegessen
+    pain: false,    // gestern keine Medikamente
     player: createPlayer(),
   };
   g.bins = createBins(g);
   return g;
+}
+
+// ---------- Zustände ----------
+function enterTitle() {
+  state = "title";
+  showTitle(enterMorning);
+}
+
+function enterMorning() {
+  state = "morning";
+  game.time = 0;
+  game.energy = game.hungry ? CONFIG.energy.startHungry : CONFIG.energy.max;
+  Object.assign(game.player, MAP.playerStart);
+  game.bins = createBins(game);
+  showMorning(game, enterCollect);
+}
+
+function enterCollect() {
+  state = "collect";
+}
+
+function enterEvening() {
+  state = "evening";
+  game.action = null;
+  game.floats = [];
+  keys.clear();
+  if (game.day === CONFIG.days) showRentDue(game, enterSummary);
+  else showEvening(game, endDay);
+}
+
+function endDay({ food, meds }) {
+  if (food) earn(-CONFIG.foodPrice);
+  if (meds) earn(-CONFIG.medsPrice);
+  game.hungry = !food;
+  game.pain = !meds;
+  game.day++;
+  enterMorning();
+}
+
+function enterSummary() {
+  state = "summary";
+  showSummary(game, () => {
+    game = createGame();
+    enterMorning();
+  });
 }
 
 // ---------- Eingabe ----------
@@ -32,6 +81,7 @@ const DIRECTIONS = {
 const keys = new Set();
 
 window.addEventListener("keydown", (e) => {
+  if (state !== "collect") return;
   if (DIRECTIONS[e.code]) {
     e.preventDefault();
     // Eine neu gedrückte Richtung bricht das Suchen ab, eine noch gehaltene nicht.
@@ -108,11 +158,13 @@ function updateAction(dt) {
 
 // ---------- Schleife ----------
 function update(dt) {
+  if (state !== "collect") return;
   game.time = Math.min(game.time + dt, CONFIG.dayLength);
   if (game.action) updateAction(dt);
   else movePlayer(game, direction(), dt);
   updateBins(game, dt);
   updateFloats(game, dt);
+  if (game.time >= CONFIG.dayLength) enterEvening();
 }
 
 function draw() {
@@ -125,6 +177,7 @@ function draw() {
   drawHud(ctx, game);
 }
 
+enterTitle();
 let lastTime = performance.now();
 function frame(now) {
   const dt = Math.min(Math.max(now - lastTime, 0) / 1000, CONFIG.maxFrameTime);
