@@ -43,6 +43,19 @@ Dauer: etwa 1 bis 2 Minuten
 | Gehen | WASD oder Pfeiltasten |
 | Dranbleiben | beim Schalter stehen bleiben |
 
+### Spiel 4: Nach dem Stadtfest
+
+![Straße im Morgengrauen, der Sammler läuft vor der Kehrmaschine davon](spiel4/screenshot.png)
+
+Der Festmorgen: Überall liegen Flaschen, und hinter dir kommt die Kehrmaschine. Ein Geschicklichkeitsspiel mit Bierfässern, Standdächern und einem Luftballon.
+
+Dauer: etwa 1 bis 2 Minuten
+
+| | Computer |
+|---|---|
+| Springen | Leertaste, kurz oder lang |
+| Mit dem Ballon steigen | Leertaste halten |
+
 ## Starten
 
 `index.html` im Browser öffnen. Es gibt keine Abhängigkeiten und keinen Build-Schritt.
@@ -60,6 +73,7 @@ index.html, style.css   Übersicht aller Spiele
 spiel1/                 Knapp daneben (Canvas)
 spiel2/                 Unersetzlich (HTML)
 spiel3/                 Nicht zuständig (Canvas)
+spiel4/                 Nach dem Stadtfest (Canvas)
 beschreibung.css        Beschreibung unter den Spielen
 ```
 
@@ -70,7 +84,7 @@ Jedes Spiel ist eigenständig, nur `beschreibung.css` ist gemeinsam. In allen gi
 - `game.js` steuert den Ablauf, in Spiel 1 und 2 übernimmt `ui.js` die Anzeige.
 - `BESCHREIBUNG.txt` enthält den Text, der am Computer unter dem Spiel steht.
 
-Spiel 1 hat zusätzlich `map.js` (Positionen), `entities.js` (Verhalten der Figuren), `figures.js` und `scenery.js` (Grafik) sowie `chat.js` (Verlauf der Bemerkungen). Spiel 3 hat eigene Fassungen von `figures.js`, `scenery.js` und `chat.js`.
+Spiel 1 hat zusätzlich `map.js` (Positionen), `entities.js` (Verhalten der Figuren), `figures.js` und `scenery.js` (Grafik) sowie `chat.js` (Verlauf der Bemerkungen). Spiel 3 und 4 haben eigene Fassungen von `figures.js`, `scenery.js` und `chat.js`, in Spiel 4 baut `course.js` die Strecke.
 
 ## Neues Spiel hinzufügen
 

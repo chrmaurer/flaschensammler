@@ -1,4 +1,4 @@
-/* Beschreibung unter dem Spiel, für alle drei Spiele gleich. Nur am Computer. */
+/* Beschreibung unter dem Spiel, für alle Spiele gleich. Nur am Computer. */
 .about {
   width: 0;               /* darf das Spielfeld nicht breiter machen … */
   min-width: 100%;        /* … füllt aber dessen Breite */

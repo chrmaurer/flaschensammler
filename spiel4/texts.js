@@ -1,0 +1,77 @@
+// Alle Texte des Spiels. role bestimmt, wer es sagt, tone die Farbe im Verlauf.
+const TEXTS = {
+  title: {
+    heading: "Nach dem Stadtfest",
+    lines: [
+      "Fünf Uhr früh, alle sind heimgegangen. Fast alle. Überall liegen Flaschen: der beste Morgen des Jahres.",
+      "Nur kommt hinter dir die Kehrmaschine.",
+    ],
+    keys: "Springen: Leertaste. Kurz drücken für kleine, lang für hohe Sprünge.",
+    touch: "Springen: tippen. Lang drücken für hohe Sprünge.",
+    button: "Loslaufen",
+  },
+  won: {
+    heading: "Schneller als die Maschine",
+    lines: [
+      "Der Fahrer zahlt Hot Dogs und Bier. Ihr zählt gemeinsam: {bottles} Flaschen, {money}.",
+      "Die Sonne scheint, die Stadt ist sauber. Das wart ihr beide.",
+    ],
+    button: "Noch einmal laufen",
+  },
+  caught: {
+    heading: "Frisch gebürstet",
+    lines: [
+      "Du bist nass, sauber und riechst nach Zitrone. So gepflegt war hier heute noch niemand.",
+      "Abgegeben hast du {bottles} Flaschen, {money}. Die bleiben dir.",
+    ],
+    button: "Noch einmal",
+  },
+
+  hud: { bag: "Tasche", money: "Pfand" },
+  goal: "Würstelstand",
+  machine: "Leergut",
+  stall: ["Langos", "Bier", "Maroni", "Zuckerwatte"],
+  dogJoins: "Ein Dackel hilft mit!",
+  steer: { keys: "Leertaste halten: steigen", touch: "Halten: steigen" },
+  pop: "Peng!",
+  catchIt: "Fangen!",
+
+  names: { driver: "Fahrer", jogger: "Jogger", guest: "Festgast", couple: "Verliebte", neighbor: "Anrainerin", student: "Studentin", stall: "Standler", kind: "Frühaufsteherin", sleeper: "Schläfer" },
+
+  lines: [
+    { role: "jogger", text: "Super, endlich machst du Sport!" },
+    { role: "jogger", text: "Welche App nimmst du?" },
+    { role: "jogger", text: "Ich zahl fürs Laufen 60 Euro im Monat." },
+    { role: "guest", text: "Ist das schon das Taxi?" },
+    { role: "guest", text: "Ich geh nur noch auf eines. Seit gestern." },
+    { role: "guest", text: "Wo ist mein zweiter Schuh?" },
+    { role: "guest", text: "Lauf nicht so, mir wird schlecht." },
+    { role: "couple", text: "Schau, der hat es auch eilig heim." },
+    { role: "couple", text: "Wie romantisch, eine Kehrmaschine." },
+    { role: "neighbor", text: "Geht das auch leiser? Das Fest war laut genug!", tone: "mean" },
+    { role: "neighbor", text: "Früher hat man den Dreck noch selber gemacht!", tone: "mean" },
+    { role: "neighbor", text: "Ich schau nur. Aber ich schau genau.", tone: "mean" },
+    { role: "neighbor", text: "Hier wird nicht gerannt, hier wird gewohnt!", tone: "mean" },
+    { role: "student", text: "Ich hab in drei Stunden Prüfung. In was, weiß ich nicht mehr." },
+    { role: "student", text: "Ist das Kunst oder ist das Müll?" },
+    { role: "stall", text: "Langos hätt ich noch. Von gestern. Oder vorgestern." },
+    { role: "stall", text: "Zugesperrt! Seit der letzten letzten Runde." },
+    { role: "kind", text: "Da vorn liegen noch welche!", tone: "kind" },
+    { role: "kind", text: "Hopp, hopp! Du schaffst das!", tone: "kind" },
+    { role: "kind", text: "Ohne dich wär das alles im Müll.", tone: "kind" },
+    { role: "kind", text: "Guten Morgen! So früh schon so fleißig.", tone: "kind" },
+  ],
+  sleeper: ["Fünf Minuten noch.", "Mama?", "Noch ein Bier, bitte.", "Licht aus!"],
+  thrower: ["Da, fang!", "Hab ich dir aufgehoben!", "Achtung, Flaschenpost!"],
+  helper: "Lauf! Ich halt ihn auf und frag nach dem Weg!",
+  driver: {
+    start: "Guten Morgen! Ich kehr nur.",
+    coffee: "Kaffeepause! Lauf ruhig weiter.",
+    lost: "Zum Bahnhof? Da müssen S’ umdrehen. Glaub ich.",
+    close: ["Vorsicht, frisch gewischt!", "Bitte Abstand halten!", "Einmal Bürsten gratis!"],
+    hit: ["Soll ich kurz bremsen? Darf ich nicht.", "Da war was im Weg. Ich mach das gleich weg.", "Denken tut die Zentrale. Ich lenk nur."],
+    won: "Dienstschluss! Hot Dog und ein Bier? Ich zahl.",
+    caught: "Hoppla. Das war kein Papierl.",
+  },
+  chat: { title: "Was die Leute sagen", empty: "Um fünf Uhr früh redet noch keiner." },
+};

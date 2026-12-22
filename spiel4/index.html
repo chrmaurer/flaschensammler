@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nach dem Stadtfest – Der Flaschensammler</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../beschreibung.css">
+</head>
+<body>
+  <div id="layout">
+  <main id="frame">
+    <canvas id="game" aria-label="Straße nach dem Stadtfest. Der Sammler läuft vor einer Kehrmaschine davon."></canvas>
+    <div id="overlay" hidden></div>
+  </main>
+  <aside id="chat">
+    <h2 id="chat-title"></h2>
+    <ol id="chat-list" aria-labelledby="chat-title"></ol>
+  </aside>
+  </div>
+  <div id="touch" hidden></div>
+  <a id="back" href="../index.html">← Alle Spiele</a>
+  <!-- Gleicher Text wie in BESCHREIBUNG.txt -->
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">Worum es geht</h2>
+    <p>Fünf Uhr früh. Die Musik ist aus, die Lichterketten brennen noch, und überall stehen Flaschen. Für die einen ist das ein Saustall, für den Flaschensammler der beste Morgen des Jahres.</p>
+    <p>Nur kommt hinter ihm die Kehrmaschine. Sie ist orange, gründlich und macht keinen Unterschied zwischen Müll und Miete. Also läuft er: über Bierbänke, Absperrgitter und Festgäste, die es nicht ganz bis nach Hause geschafft haben.</p>
+    <details>
+      <summary><span class="more">mehr</span><span class="less">weniger</span></summary>
+      <p>In den anderen Spielen kämpft er gegen Regeln, Formulare und die Miete. Hier darf er einmal einfach gut sein. Er springt über Fässer, tanzt auf Standdächern und fliegt mit einem vergessenen Luftballon über die Stadt. Wer arm ist, ist ja nicht den ganzen Tag nur arm. Manchmal ist er auch schnell, geschickt und bester Laune.</p>
+      <p>Am Straßenrand wird trotzdem kommentiert. „Super, endlich machst du Sport!“, ruft einer, der fürs Laufen 60 Euro im Monat zahlt. „Früher hat man den Dreck noch selber gemacht!“, schimpft es aus der Nachbarschaft. Und ein Festgast will nur wissen, ob das schon das Taxi ist. Alle haben eine Meinung, kaum jemand hat einen Besen.</p>
+      <p>Dabei räumen in dieser Nacht genau zwei Leute auf: einer mit Maschine und einer mit Tasche. Der eine bekommt dafür Lohn, der andere 25 Cent pro Flasche. Dass eine Stadt am Sonntag wieder sauber ist, hält man gern für ein Naturereignis. Es sind aber Menschen, und meistens sieht man sie nicht, weil man da noch schläft.</p>
+      <p>Der Mann in der Kehrmaschine ist übrigens kein Gegner. „Ich kehr nur“, sagt er. Zwischendurch macht er Kaffeepause, und bremsen darf er nicht, das entscheidet die Zentrale. Eigentlich haben die beiden mehr gemeinsam, als man bei einer Verfolgungsjagd glauben würde. Ob sie das noch merken, zeigt sich, wenn die Sonne aufgeht.</p>
+      <p>Und es gibt die, die eine Flasche aufheben und sie ihm zuwerfen. Den Dackel, der einfach mithilft. Die Frühaufsteherin, die sagt: „Ohne dich wär das alles im Müll.“ Mehr braucht es manchmal nicht. Also: Nach dem nächsten Fest die Flasche gut sichtbar hinstellen, dem Fahrer winken und nicht auf der Straße einschlafen. Es wird gebürstet.</p>
+    </details>
+  </section>
+  <script src="config.js"></script>
+  <script src="texts.js"></script>
+  <script src="figures.js"></script>
+  <script src="course.js"></script>
+  <script src="scenery.js"></script>
+  <script src="chat.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
