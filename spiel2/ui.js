@@ -47,6 +47,7 @@ function showCard({ before = [], heading, lines, extra = [], button, onDone, lin
   }
   card.append(actions);
   screen_.replaceChildren(card);
+  window.scrollTo(0, 0);
   card.querySelector("button, a")?.focus({ preventScroll: true });
 }
 
@@ -127,6 +128,7 @@ function showOffice(chapter, { onDecide, onStand }) {
   desk.append(rules, work);
   root.append(hud, room, desk);
   screen_.replaceChildren(root);
+  window.scrollTo(0, 0);
   office = { clock, quota, bar, kira, me, file, reject, approve, stand };
 }
 
@@ -145,7 +147,7 @@ function drawDesk(shift) {
   const { file: box, me } = office;
   const { file, decision } = shift;
   me.textContent = shift.standing ? "🧍‍♂️" : "🧑‍💻";
-  office.stand.textContent = shift.standing ? TEXTS.sit : TEXTS.stand;
+  office.stand.replaceChildren(shift.standing ? TEXTS.sit : TEXTS.stand, element("span", "key", TEXTS.standKey));
   office.stand.disabled = shift.locked > 0;
   office.reject.disabled = office.approve.disabled = !canDecide(shift);
 

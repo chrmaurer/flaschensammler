@@ -19,7 +19,7 @@ const TEXTS = {
     },
     {
       heading: "2021: Der Rücken",
-      intro: ["Sitzen tut jetzt weh. Leertaste: aufstehen und wieder hinsetzen. Im Stehen kannst du nicht arbeiten."],
+      intro: ["Sitzen tut jetzt weh. Steh zwischendurch auf und setz dich wieder hin. Im Stehen kannst du nicht arbeiten."],
       done: "Soll erfüllt. Beurteilung: „Steht häufig herum.“",
       missed: "Soll verfehlt. Beurteilung: „Steht häufig herum.“",
     },
@@ -60,8 +60,9 @@ const TEXTS = {
   no: "fehlt",
   reject: "← Ablehnen",
   approve: "Genehmigen →",
-  stand: "Aufstehen (Leertaste)",
-  sit: "Hinsetzen (Leertaste)",
+  stand: "Aufstehen",
+  sit: "Hinsetzen",
+  standKey: " (Leertaste)",       // wird am Handy ausgeblendet
   stampReject: "Abgelehnt",
   stampApprove: "Genehmigt",
   wrong: "Falsch: Regel {n} beachten.",

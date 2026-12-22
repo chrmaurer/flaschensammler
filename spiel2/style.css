@@ -73,8 +73,41 @@ button:disabled { opacity: .45; cursor: default; }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .controls .stand { grid-column: 1 / -1; background: #6b5637; }
 
-@media (max-width: 700px) {
-  .desk { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
-  .room { font-size: 26px; padding-inline: 12px; }
-  .room .me { font-size: 34px; }
+/* Schnelles Tippen soll am Handy nicht zoomen. */
+button, .button { touch-action: manipulation; }
+@media (pointer: coarse) {
+  .key { display: none; }
+}
+
+/* ---------- Handy: Akte und Knöpfe müssen ohne Scrollen sichtbar sein ---------- */
+@media (max-width: 700px), (max-height: 560px) {
+  #screen { min-height: calc(100vh - 42px); min-height: calc(100dvh - 42px); }
+  .card { padding: 18px 20px; }
+  .hud { gap: 2px 16px; padding: 6px 12px; font-size: 15px; }
+  .room { padding: 4px 12px 2px; font-size: 20px; border-bottom-width: 4px; }
+  .room .me { font-size: 26px; }
+  .desk { padding: 10px; gap: 10px; }
+  .rules { padding: 7px 12px; font-size: 15px; line-height: 1.35; }
+  .rules h2 { display: none; }
+  .rules ol { margin: 0; }
+  .work { gap: 8px; }
+  .case { min-height: 186px; padding: 10px 14px; }
+  .case h2 { margin-bottom: 4px; font-size: 15px; }
+  .case dl { gap: 1px 10px; grid-template-columns: 84px 1fr; font-size: 17px; }
+  .note { margin-top: 4px; font-size: 15px; }
+  .stamp { right: 12px; top: 10px; font-size: 20px; }
+  .controls { gap: 8px; }
+  .controls button { min-height: 46px; padding: 8px; }
+}
+@media (max-width: 560px) {
+  .desk { grid-template-columns: 1fr; align-content: start; }
+  .hud .kira { order: 1; }
+  .hud .pain { order: 2; width: 100%; }
+}
+/* Querformat */
+@media (max-height: 460px) {
+  .room { display: none; }
+  .desk { grid-template-columns: 170px 1fr; }
+  .controls:has(.stand) { grid-template-columns: 1fr 1fr 1fr; }
+  .controls .stand { grid-column: auto; }
 }
