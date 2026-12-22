@@ -11,38 +11,38 @@ const CONFIG = {
 
   // Die vier Bürokapitel. rules: so viele Regeln gelten. savings: was danach am Konto dazukommt.
   chapters: [
-    { duration: 20, quota: 7, rules: 1, colleagues: 5, savings: 2000 },
-    { duration: 24, quota: 7, rules: 2, colleagues: 4, savings: 1200, pain: true },
-    { duration: 26, quota: 8, rules: 3, colleagues: 2, savings: 700, pain: true, kira: "learning" },
-    { duration: 13, quota: 0, rules: 3, colleagues: 0, savings: 4500, pain: true, kira: "running" },
+    { duration: 12, quota: 4, rules: 1, colleagues: 5, savings: 2000 },
+    { duration: 15, quota: 4, rules: 2, colleagues: 4, savings: 1200, pain: true },
+    { duration: 17, quota: 5, rules: 3, colleagues: 2, savings: 700, pain: true, kira: "learning" },
+    { duration: 7, quota: 0, rules: 3, colleagues: 0, savings: 4500, pain: true, kira: "running" },
   ],
   startSavings: 3000,
   bonus: 500,                  // € Prämie, wenn das Soll geschafft ist
 
   pain: {
     max: 100,
-    perSecondSitting: 8,
-    perSecondStanding: -40,
+    perSecondSitting: 11,
+    perSecondStanding: -55,
     slowFrom: 50,              // ab hier kommt der nächste Fall später
     slowMax: 0.8,              // s Verzögerung bei vollem Schmerz
-    lockTime: 2.5,             // s Zwangspause bei vollem Schmerz
+    lockTime: 2,             // s Zwangspause bei vollem Schmerz
     afterLock: 65,
   },
 
   kira: {
     startAccuracy: 0.6,
-    learnPerCase: 0.05,        // pro richtiger Entscheidung, die sie mitliest
+    learnPerCase: 0.06,        // pro richtiger Entscheidung, die sie mitliest
     maxAccuracy: 0.97,
     startRate: 0.2,            // Fälle pro Sekunde
     ratePerCase: 0.25,
-    runningRate: 104,           // Fälle pro Sekunde, wenn sie allein arbeitet
-    caseEvery: 3.5,              // s, bis im letzten Kapitel ein Fall für dich kommt
+    runningRate: 193,           // Fälle pro Sekunde, wenn sie allein arbeitet
+    caseEvery: 2.5,              // s, bis im letzten Kapitel ein Fall für dich kommt
     ownCaseTime: 0.4,          // s Bearbeitungszeit für deinen Antrag
   },
 
   jobless: {
-    monthsPerStep: 6,
-    lossPerStep: 5200,         // € Miete und Leben minus Arbeitslosengeld
+    monthsPerStep: 9,
+    lossPerStep: 6500,         // € Miete und Leben minus Arbeitslosengeld
     therapyPrice: 600,
     coursePrice: 900,
   },

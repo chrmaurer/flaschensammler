@@ -23,8 +23,14 @@ function guarded(action) {
   };
 }
 
-function showCard({ heading, lines, extra = [], button, onDone, link }) {
+// before: Zeilen zum eben Erlebten, stehen über der Überschrift.
+function showCard({ before = [], heading, lines, extra = [], button, onDone, link }) {
   const card = element("section", "card");
+  if (before.length) {
+    const past = element("div", "before");
+    for (const line of before) past.append(element("p", "", line));
+    card.append(past);
+  }
   card.append(element("h1", "", heading));
   for (const line of lines) card.append(element("p", "", line));
   card.append(...extra);

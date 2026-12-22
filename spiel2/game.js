@@ -10,13 +10,11 @@ function newGame() {
     chapter: 0,
     savings: CONFIG.startSavings,
     nextId: 4711,
-    own: 0,            // richtig entschiedene Fälle insgesamt
     taught: 0,         // Fälle, aus denen KIRA gelernt hat
-    corrections: 0,    // davon: KIRA lag falsch
     kiraDay: 0,        // KIRAs Fälle am letzten Tag
     month: 0,
     open: [...TEXTS.applications],
-    rejected: { ai: 0, back: 0, age: 0 },
+    applied: 0,
     therapyDone: false,
     courseDone: false,
   };
@@ -78,11 +76,7 @@ function decide(approved) {
   shift.wait = correct ? CONFIG.stampTime : CONFIG.errorTime;
   if (correct) {
     shift.own++;
-    game.own++;
-    if (chapter.kira === "learning") {
-      game.taught++;
-      if (file.suggestion !== approved) game.corrections++;
-    }
+    if (chapter.kira === "learning") game.taught++;
   } else {
     shift.errors++;
   }
@@ -168,34 +162,24 @@ function endShift() {
     fill(TEXTS.result, { own, errors }),
     fill(reached ? t.done : t.missed, { kira: number(kira), own }),
   ];
-  if (last) {
-    lines.push(TEXTS.severance);
-  } else if (reached) {
+  if (reached && !last) {
     game.savings += CONFIG.bonus;
     lines.push(fill(TEXTS.bonus, { bonus: euro(CONFIG.bonus) }));
   }
-  lines.push(fill(TEXTS.savings, { savings: euro(game.savings) }));
-  showCard({
-    heading: TEXTS.resultHeading,
-    lines,
-    button: last ? TEXTS.firedButton : TEXTS.resultButton,
-    onDone: () => {
-      game.chapter++;
-      if (last) showJobless();
-      else showChapter();
-    },
-  });
+  game.chapter++;
+  if (last) showCard({ heading: TEXTS.resultHeading, lines, button: TEXTS.firedButton, onDone: () => showJobless() });
+  else showChapter(lines);
 }
 
 // ---------- Karten ----------
 function showTitle() {
   newGame();
-  showCard({ ...TEXTS.title, onDone: showChapter });
+  showCard({ ...TEXTS.title, onDone: () => showChapter() });
 }
 
-function showChapter() {
+function showChapter(before) {
   const t = TEXTS.chapters[game.chapter];
-  showCard({ heading: t.heading, lines: t.intro, button: TEXTS.chapterButton, onDone: startShift });
+  showCard({ before, heading: t.heading, lines: t.intro, button: TEXTS.chapterButton, onDone: startShift });
 }
 
 // ---------- Arbeitssuche ----------
@@ -214,33 +198,31 @@ function joblessOptions() {
   return options;
 }
 
-function showJobless() {
+function showJobless(before) {
   const t = TEXTS.jobless;
   const loss = CONFIG.jobless.lossPerStep;
   game.month += CONFIG.jobless.monthsPerStep;
   const heading = fill(t.heading, { month: game.month });
   const extra = joblessOptions().map((option) =>
-    optionButton({ ...option, disabled: option.price > game.savings }, () => tryOption(option, heading)));
+    optionButton({ ...option, disabled: option.price > game.savings }, () => tryOption(option)));
   showCard({
+    before,
     heading,
-    lines: [fill(t.intro, { savings: euro(game.savings), loss: euro(loss), months: CONFIG.jobless.monthsPerStep }), t.question],
+    lines: [fill(t.intro, { savings: euro(game.savings), loss: euro(loss), months: CONFIG.jobless.monthsPerStep })],
     extra,
   });
 }
 
-function tryOption(option, heading) {
+function tryOption(option) {
   if (option.kind) {
-    game.rejected[option.kind]++;
+    game.applied++;
     game.open = game.open.filter((a) => a !== option);
   }
   if (option.flag) game[option.flag] = true;
   game.savings = Math.max(0, game.savings - (option.price ?? 0) - CONFIG.jobless.lossPerStep);
-  showCard({
-    heading,
-    lines: [option.job + ".", option.answer, fill(TEXTS.savings, { savings: euro(game.savings) })],
-    button: TEXTS.jobless.button,
-    onDone: game.savings > 0 ? showJobless : showOwnCase,
-  });
+  const answer = [`${option.job}: ${option.answer}`];
+  if (game.savings > 0) showJobless(answer);
+  else showOwnCase(answer);
 }
 
 // ---------- Eigener Antrag und Ende ----------
@@ -260,9 +242,9 @@ function ownFile(approved) {
   return box;
 }
 
-function showOwnCase() {
+function showOwnCase(before) {
   const t = TEXTS.ownCase;
-  showCard({ heading: t.heading, lines: [t.intro], extra: [ownFile()], button: t.button, onDone: showOwnAnswer });
+  showCard({ before, heading: t.heading, lines: [t.intro], extra: [ownFile()], button: t.button, onDone: showOwnAnswer });
 }
 
 function showOwnAnswer() {
@@ -281,14 +263,10 @@ function showOwnAnswer() {
 
 function showSummary() {
   const t = TEXTS.summary;
-  const { ai, back, age } = game.rejected;
   showCard({
     heading: t.heading,
     lines: [
-      fill(t.work, { own: game.own, kira: number(game.kiraDay) }),
-      fill(t.corrections, game),
-      fill(t.applications, { applications: ai + back + age }),
-      fill(t.reasons, { ai, back, age }),
+      fill(t.work, { applications: game.applied }),
       fill(t.money, { money: euro(CONFIG.endMoney) }),
       fill(t.bottle, { deposit: euro(CONFIG.deposit) }),
     ],
