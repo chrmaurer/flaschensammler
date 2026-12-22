@@ -24,6 +24,7 @@ const MAP = {
   guards: {
     police: { zone: "station", exit: { x: 235, y: 372 }, patrol: [{ x: 130, y: 220 }, { x: 250, y: 180 }, { x: 400, y: 110 }, { x: 290, y: 270 }] },
     private: { zone: "park", exit: { x: 700, y: 372 }, patrol: [{ x: 850, y: 230 }, { x: 800, y: 110 }, { x: 640, y: 130 }, { x: 620, y: 270 }] },
+    clerk: { zone: "market", exit: { x: 555, y: 450 }, patrol: [{ x: 890, y: 390 }, { x: 900, y: 580 }, { x: 670, y: 590 }, { x: 660, y: 390 }] },
   },
   rivalStart: { x: 930, y: 600 },
 };

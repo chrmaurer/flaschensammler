@@ -117,6 +117,19 @@ const TEXTS = {
         "Beschwer dich doch. Bei mir.",
       ],
     },
+    clerk: {
+      shouts: ["Na, Sie schon wieder!", "Moment! Wie viele Flaschen sind das?"],
+      lines: [
+        "Kommen S' ein andermal mit den vielen Flaschen. G'sindel, Sie!",
+        "Raus mit den vielen Flaschen! Gehn S' woanders hin!",
+        "Sie stinken ja!",
+        "Der Automat ist für Kunden. Kaufen Sie was?",
+        "Wegen Ihnen ist der Automat dauernd voll!",
+        "Das ist ein Supermarkt und keine Müllhalde.",
+        "Und wer wischt das wieder auf? Ich!",
+        "Annehmen müssen wir's. Aber nicht heute.",
+      ],
+    },
   },
   confiscated: "Flaschen abgenommen: {n}",
 
@@ -133,7 +146,7 @@ const TEXTS = {
   machineBrokenSoon: "Außer Betrieb. Das Personal ist informiert.",
   rejected: "Artikel nicht erkannt",
   depositLimit: "Max. {n} pro Abgabe. Bitte warten.",
-  coffee: "Die Kassiererin bringt dir einen Kaffee.",
+  coffee: "Eine andere Kassiererin bringt dir einen Kaffee.",
   machineSign: "Leergut",
   limitSign: "Max. {n} Flaschen",
 

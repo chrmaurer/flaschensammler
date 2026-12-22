@@ -305,8 +305,8 @@ function draw() {
   drawPlayer(ctx, game);
   drawProgress(ctx, game);
   if (dayRule(game).rain) drawRain(ctx, game);
-  for (const who of [...game.people, ...game.guards]) drawBubble(ctx, who);
   drawFloats(ctx, game);
+  for (const who of [...game.people, ...game.guards]) drawBubble(ctx, who);
   drawHud(ctx, game);
 }
 

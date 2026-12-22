@@ -36,9 +36,9 @@ const CONFIG = {
   search: { time: 0.6, timeNoDignity: 1.5 },
 
   bins: {
-    findChance: { station: 0.8, park: 0.65, street: 0.6 },
+    findChance: { station: 0.8, park: 0.72, street: 0.7 },
     amount: [3, 6],
-    refill: [8, 16],          // Sekunden
+    refill: [7, 13],          // Sekunden
     besideChance: 0.06,        // Flasche steht neben statt im Mülleimer (pro Nachfüllen)
   },
 
@@ -85,6 +85,17 @@ const CONFIG = {
       cooldown: 4,
       dignity: 10,             // so viel Würde kostet sein Ton
       confiscate: 0.5,         // Anteil der Flaschen, den er abnimmt
+    },
+    clerk: {                   // Mitarbeiterin im Supermarkt
+      minBottles: 10,          // erst ab so vielen Flaschen stört man sie
+      patrolSpeed: 60,
+      chaseSpeed: 125,
+      sight: 120,
+      catchRadius: 28,
+      escortTime: 1.5,
+      cooldown: 8,
+      dignity: 8,
+      confiscate: 0,
     },
   },
   privateGuardDays: 2,         // an so vielen zufälligen Tagen kommt der private Dienst

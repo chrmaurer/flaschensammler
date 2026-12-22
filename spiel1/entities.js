@@ -207,9 +207,11 @@ function drawPeople(ctx, game) {
   for (const person of game.people) drawEmoji(ctx, "🚶", person.x, person.y, 30);
 }
 
-// ---------- Polizei (Bahnhof) und privater Sicherheitsdienst (Park) ----------
+// ---------- Polizei (Bahnhof), Mitarbeiterin (Supermarkt), privater Sicherheitsdienst (Park) ----------
+const GUARD_EMOJI = { police: "👮", clerk: "🙎‍♀️", private: "🕴️" };
+
 function createGuards(game) {
-  const kinds = game.privateGuardDays.includes(game.day) ? ["police", "private"] : ["police"];
+  const kinds = game.privateGuardDays.includes(game.day) ? ["police", "clerk", "private"] : ["police", "clerk"];
   return kinds.map((kind) => {
     const { zone, patrol, exit } = MAP.guards[kind];
     return { ...patrol[0], kind, zone, patrol, exit, next: 1, calm: 0, chasing: false, bubble: null, lastLine: null };
@@ -232,8 +234,8 @@ function updateGuard(game, guard, dt) {
   const wasChasing = guard.chasing;
   updateBubble(guard, dt);
   guard.calm = Math.max(0, guard.calm - dt);
-  // Außerhalb seiner Zone ist man nicht mehr sein Problem.
-  guard.chasing = !guard.calm && inZone(game.player, guard.zone) &&
+  // Außerhalb der Zone ist man nicht mehr ihr Problem.
+  guard.chasing = !guard.calm && inZone(game.player, guard.zone) && game.bottles >= (c.minBottles ?? 0) &&
     (guard.chasing || dist(guard, game.player) < c.sight);
   if (guard.chasing) {
     if (!wasChasing) say(guard, pick(TEXTS.guards[guard.kind].shouts));
@@ -265,16 +267,14 @@ function expel(game, guard) {
 
 function drawGuards(ctx, game) {
   for (const guard of game.guards) {
-    if (guard.kind === "police") {
-      drawEmoji(ctx, "👮", guard.x, guard.y, 34);
-    } else {
+    if (guard.kind === "private") {
       // Warnfarbe, sonst geht der schwarze Anzug im Grün unter
       ctx.fillStyle = "#f0a030";
       ctx.beginPath();
       ctx.arc(guard.x, guard.y, 23, 0, Math.PI * 2);
       ctx.fill();
-      drawEmoji(ctx, "🕴️", guard.x, guard.y, 38);
     }
+    drawEmoji(ctx, GUARD_EMOJI[guard.kind], guard.x, guard.y, 36);
     if (guard.chasing) drawEmoji(ctx, "❗", guard.x + 20, guard.y - 14, 20);
   }
 }
