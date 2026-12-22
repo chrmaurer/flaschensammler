@@ -18,12 +18,23 @@ function createGame() {
     action: null,   // laufendes Suchen oder Abgeben
     floats: [],
     energy: CONFIG.energy.max,
+    dignity: CONFIG.dignity.max,
+    talkCooldown: 0,
+    lastInsult: null,
+    stats: { insults: 0, kind: 0 },
     hungry: false,  // gestern nichts gegessen
     pain: false,    // gestern keine Medikamente
     player: createPlayer(),
   };
-  g.bins = createBins(g);
+  placeEveryone(g);
   return g;
+}
+
+function placeEveryone(g) {
+  Object.assign(g.player, MAP.playerStart);
+  g.bins = createBins(g);
+  g.people = createPeople();
+  g.guard = createGuard();
 }
 
 // ---------- Zustände ----------
@@ -36,8 +47,7 @@ function enterMorning() {
   state = "morning";
   game.time = 0;
   game.energy = game.hungry ? CONFIG.energy.startHungry : CONFIG.energy.max;
-  Object.assign(game.player, MAP.playerStart);
-  game.bins = createBins(game);
+  placeEveryone(game);
   showMorning(game, enterCollect);
 }
 
@@ -59,6 +69,7 @@ function endDay({ food, meds }) {
   if (meds) earn(-CONFIG.medsPrice);
   game.hungry = !food;
   game.pain = !meds;
+  changeDignity(game, CONFIG.dignity.perNight);
   game.day++;
   enterMorning();
 }
@@ -85,7 +96,7 @@ window.addEventListener("keydown", (e) => {
   if (DIRECTIONS[e.code]) {
     e.preventDefault();
     // Eine neu gedrückte Richtung bricht das Suchen ab, eine noch gehaltene nicht.
-    if (!e.repeat) game.action = null;
+    if (!e.repeat && game.action?.type !== "expelled") game.action = null;
     keys.add(e.code);
   } else if (e.code === "Space") {
     e.preventDefault();
@@ -118,7 +129,7 @@ function startAction() {
 
 function startSearch(bin) {
   if (game.bottles >= CONFIG.carryLimit) return addFloat(game, TEXTS.bagFull, game.player);
-  game.action = { type: "search", bin, time: 0, total: CONFIG.search.time };
+  game.action = { type: "search", bin, time: 0, total: searchTime(game) };
 }
 
 function finishSearch(bin) {
@@ -149,6 +160,8 @@ function updateAction(dt) {
   if (a.type === "search" && a.time >= a.total) {
     game.action = null;
     finishSearch(a.bin);
+  } else if (a.type === "expelled" && a.time >= a.total) {
+    game.action = null;
   } else if (a.type === "deposit" && a.time >= CONFIG.machine.timePerBottle) {
     a.time = 0;
     depositBottle();
@@ -163,6 +176,8 @@ function update(dt) {
   if (game.action) updateAction(dt);
   else movePlayer(game, direction(), dt);
   updateBins(game, dt);
+  updatePeople(game, dt);
+  updateGuard(game, dt);
   updateFloats(game, dt);
   if (game.time >= CONFIG.dayLength) enterEvening();
 }
@@ -171,8 +186,11 @@ function draw() {
   drawZones(ctx);
   drawBins(ctx, game);
   drawMachine(ctx, game);
+  drawPeople(ctx, game);
+  drawGuard(ctx, game);
   drawPlayer(ctx, game);
   drawProgress(ctx, game);
+  for (const who of [...game.people, game.guard]) drawBubble(ctx, who);
   drawFloats(ctx, game);
   drawHud(ctx, game);
 }

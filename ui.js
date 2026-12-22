@@ -55,7 +55,7 @@ function drawFloats(ctx, game) {
 
 function drawProgress(ctx, game) {
   const a = game.action;
-  if (!a || a.type !== "search") return;
+  if (!a || a.type === "deposit") return;
   const { x, y } = game.player;
   ctx.fillStyle = "rgba(30,30,28,.82)";
   ctx.fillRect(x - 26, y - 34, 52, 9);
@@ -77,7 +77,8 @@ function drawHud(ctx, game) {
   ctx.fillText(`${game.bottles}/${CONFIG.carryLimit}`, 422, mid);
   drawEmoji(ctx, "💶", 182, mid, 18);
   drawEmoji(ctx, "🍾", 408, mid, 18);
-  drawBar(ctx, "⚡", TEXTS.hud.energy, game.energy, CONFIG.energy.max, 540, "#c98a1b");
+  drawBar(ctx, "⚡", TEXTS.hud.energy, game.energy, CONFIG.energy.max, 540, "#a86f0c");
+  drawBar(ctx, "❤️", TEXTS.hud.dignity, game.dignity, CONFIG.dignity.max, 760, "#b23a3a");
 }
 
 function drawBar(ctx, emoji, label, value, max, x, color) {
@@ -226,4 +227,39 @@ function showSummary(game, onDone) {
       (missing > 0 ? fill(t.rentMissing, { missing: euro(missing) }) : t.rentPaid),
   ];
   showCard({ heading: t.heading, lines, button: t.button, onDone });
+}
+
+// ---------- Sprechblasen ----------
+function wrapText(ctx, text, maxWidth) {
+  const lines = [""];
+  for (const word of text.split(" ")) {
+    const last = lines[lines.length - 1];
+    const longer = last ? `${last} ${word}` : word;
+    if (last && ctx.measureText(longer).width > maxWidth) lines.push(word);
+    else lines[lines.length - 1] = longer;
+  }
+  return lines;
+}
+
+function drawBubble(ctx, who) {
+  if (!who.bubble) return;
+  ctx.font = "15px system-ui, sans-serif";
+  const lines = wrapText(ctx, who.bubble.text, 190);
+  const w = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 20;
+  const h = lines.length * 19 + 12;
+  const x = clamp(who.x - w / 2, 4, CONFIG.field.width - w - 4);
+  const above = who.y - 26 - h > CONFIG.field.hudHeight;
+  const y = above ? who.y - 26 - h : who.y + 26;
+  const edge = above ? y + h : y;
+  ctx.fillStyle = "#fffdf6";
+  ctx.fillRect(x, y, w, h);
+  ctx.beginPath();
+  ctx.moveTo(who.x - 6, edge);
+  ctx.lineTo(who.x + 6, edge);
+  ctx.lineTo(who.x, edge + (above ? 8 : -8));
+  ctx.fill();
+  ctx.fillStyle = "#26241f";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  lines.forEach((line, i) => ctx.fillText(line, x + 10, y + 16 + i * 19));
 }
