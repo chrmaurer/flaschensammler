@@ -56,6 +56,19 @@ Dauer: etwa 1 bis 2 Minuten
 | Springen | Leertaste, kurz oder lang |
 | Mit dem Ballon steigen | Leertaste halten |
 
+### Spiel 5: Kunst oder weg?
+
+![Vernissage mit einem Bild aus Kronkorken, Flaschen und einer Sardinendose](spiel5/screenshot.png)
+
+Der Kunstmarkt: Aus gesammeltem Müll wird ein Bild für eine Galerie. Je besser es zum Auftrag passt, desto mehr wird bei der Versteigerung bezahlt. Den Rest erledigen Zufall, Gäste und Experten.
+
+Dauer: etwa 2 bis 3 Minuten
+
+| | Computer |
+|---|---|
+| Aufhängen, verschieben | mit der Maus ziehen |
+| Drehen | Ding im Bild anklicken |
+
 ## Starten
 
 `index.html` im Browser öffnen. Es gibt keine Abhängigkeiten und keinen Build-Schritt.
@@ -74,6 +87,7 @@ spiel1/                 Geht sich aus (Canvas)
 spiel2/                 Unersetzlich (HTML)
 spiel3/                 Nicht zuständig (Canvas)
 spiel4/                 Nach dem Stadtfest (Canvas)
+spiel5/                 Kunst oder weg? (Canvas)
 beschreibung.css        Beschreibung unter den Spielen
 ```
 
@@ -82,9 +96,9 @@ Jedes Spiel ist eigenständig, nur `beschreibung.css` ist gemeinsam. In allen gi
 - `config.js` enthält die Zahlen fürs Balancing.
 - `texts.js` enthält die Texte.
 - `game.js` steuert den Ablauf, in Spiel 1 und 2 übernimmt `ui.js` die Anzeige.
-- `BESCHREIBUNG.txt` enthält den Text, der am Computer unter dem Spiel steht.
+- `BESCHREIBUNG.txt` enthält den Text, der am Computer unter dem Spiel steht (noch nicht bei Spiel 5).
 
-Spiel 1 hat zusätzlich `map.js` (Positionen), `entities.js` (Verhalten der Figuren), `figures.js` und `scenery.js` (Grafik) sowie `chat.js` (Verlauf der Bemerkungen). Spiel 3 und 4 haben eigene Fassungen von `figures.js`, `scenery.js` und `chat.js`, in Spiel 4 baut `course.js` die Strecke.
+Spiel 1 hat zusätzlich `map.js` (Positionen), `entities.js` (Verhalten der Figuren), `figures.js` und `scenery.js` (Grafik) sowie `chat.js` (Verlauf der Bemerkungen). Spiel 3, 4 und 5 haben eigene Fassungen von `figures.js`, `scenery.js` und `chat.js`, in Spiel 4 baut `course.js` die Strecke. In Spiel 5 zeichnet `items.js` die gesammelten Dinge, und `critique.js` schreibt die Expertenkritiken.
 
 ## Neues Spiel hinzufügen
 
